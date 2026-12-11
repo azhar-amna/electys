@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Briefcase,
   LayoutDashboard,
   PanelLeftClose,
   PanelLeftOpen,
@@ -24,8 +25,8 @@ const ADMIN_NAV_LINKS: AdminNavLink[] = [
   { href: "/admin/voters", label: "Voters", icon: UserCheck },
   { href: "/admin/elections", label: "Elections", icon: SlidersHorizontal },
   { href: "/admin/candidates", label: "Candidates", icon: Users },
+  { href: "/admin/employees", label: "Employees", icon: Briefcase },
 ];
-
 export default function AdminSidebar() {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
