@@ -41,7 +41,12 @@ export default function HomePage() {
               <span>Register to Vote</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
-
+ <Link
+              href="/faq"
+              className="inline-flex w-full items-center justify-center rounded-lg border border-[#1F2E26] bg-[#090D0B] px-5 py-2.5 text-sm font-medium text-[#F3F4F6] transition-colors hover:border-[#10B981]/60 hover:text-[#22C55E] sm:w-auto"
+            >
+              FAQ
+            </Link>
             <Link
               href="/login"
               className="inline-flex w-full items-center justify-center rounded-lg border border-[#1F2E26] bg-[#090D0B] px-5 py-2.5 text-sm font-medium text-[#F3F4F6] transition-colors hover:border-[#10B981]/60 hover:text-[#22C55E] sm:w-auto"
