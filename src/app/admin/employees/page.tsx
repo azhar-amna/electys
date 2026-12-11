@@ -25,40 +25,35 @@ import {
   X,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { formatCnic, isValidCnic, isValidEmail } from "@/lib/validation";
 
-type EmployeeRole =
+type EmployeeDesignation =
   | "Presiding Officer"
   | "Assistant Presiding Officer"
   | "Polling Officer"
   | "Returning Officer"
   | "Security & Support";
 
-type EmployeeStatus = "ACTIVE" | "ON_DUTY" | "UNASSIGNED";
+type AssignmentStatus = "ASSIGNED" | "UNASSIGNED";
 
 interface PollingStationOption {
-  id: string;
+  station_id: number;
   name: string;
-  region_name?: string | null;
+  location: string | null;
 }
 
 interface EmployeeRecord {
-  id: string;
-  full_name: string;
-  cnic: string;
-  email: string;
-  phone: string | null;
-  role: EmployeeRole;
-  status: EmployeeStatus;
-  polling_station_id: string | null;
+  emp_id: number;
+  name: string;
+  designation: string | null;
+  station_id: number | null;
   polling_station?: {
-    id: string;
+    station_id: number;
     name: string;
+    location: string | null;
   } | null;
-  created_at?: string;
 }
 
-const ROLE_OPTIONS: EmployeeRole[] = [
+const DESIGNATION_OPTIONS: EmployeeDesignation[] = [
   "Presiding Officer",
   "Assistant Presiding Officer",
   "Polling Officer",
@@ -67,18 +62,13 @@ const ROLE_OPTIONS: EmployeeRole[] = [
 ];
 
 const STATUS_STYLES: Record<
-  EmployeeStatus,
+  AssignmentStatus,
   { label: string; badgeClass: string; dotClass: string }
 > = {
-  ACTIVE: {
+  ASSIGNED: {
     label: "Assigned",
     badgeClass: "border-[#10B981]/40 bg-[#052E16]/70 text-[#22C55E]",
     dotClass: "bg-[#22C55E]",
-  },
-  ON_DUTY: {
-    label: "On Duty",
-    badgeClass: "border-[#10B981]/60 bg-[#052E16] text-[#F3F4F6]",
-    dotClass: "bg-[#10B981]",
   },
   UNASSIGNED: {
     label: "Reserve",
@@ -97,7 +87,7 @@ export default function AdminEmployeesPage() {
 
   // Filters
   const [searchQuery, setSearchQuery] = useState("");
-  const [roleFilter, setRoleFilter] = useState<string>("ALL");
+  const [designationFilter, setDesignationFilter] = useState<string>("ALL");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
 
   // Modal & Form State
@@ -110,11 +100,9 @@ export default function AdminEmployeesPage() {
     useState<EmployeeRecord | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const [fullName, setFullName] = useState("");
-  const [cnic, setCnic] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [role, setRole] = useState<EmployeeRole>("Polling Officer");
+  const [name, setName] = useState("");
+  const [designation, setDesignation] =
+    useState<EmployeeDesignation>("Polling Officer");
   const [stationId, setStationId] = useState<string>("");
 
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -159,12 +147,12 @@ export default function AdminEmployeesPage() {
         supabase
           .from("employee")
           .select(
-            "id, full_name, cnic, email, phone, role, status, polling_station_id, created_at, polling_station(id, name)"
+            "emp_id, name, designation, station_id, polling_station(station_id, name, location)"
           )
-          .order("created_at", { ascending: false }),
+          .order("emp_id", { ascending: false }),
         supabase
           .from("polling_station")
-          .select("id, name")
+          .select("station_id, name, location")
           .order("name", { ascending: true }),
       ]);
 
@@ -172,30 +160,40 @@ export default function AdminEmployeesPage() {
       if (stationRes.error) throw stationRes.error;
 
       const normalizedEmployees: EmployeeRecord[] = (empRes.data ?? []).map(
-        (row: Record<string, unknown>) => ({
-          id: String(row.id),
-          full_name: String(row.full_name ?? ""),
-          cnic: String(row.cnic ?? ""),
-          email: String(row.email ?? ""),
-          phone: row.phone ? String(row.phone) : null,
-          role: (row.role as EmployeeRole) || "Polling Officer",
-          status:
-            (row.status as EmployeeStatus) ||
-            (row.polling_station_id ? "ACTIVE" : "UNASSIGNED"),
-          polling_station_id: row.polling_station_id
-            ? String(row.polling_station_id)
-            : null,
-          polling_station: Array.isArray(row.polling_station)
-            ? (row.polling_station[0] as
-                | { id: string; name: string }
-                | undefined) ?? null
-            : (row.polling_station as { id: string; name: string } | null),
-          created_at: row.created_at ? String(row.created_at) : undefined,
-        })
+        (row) => {
+          const rawStation = Array.isArray(row.polling_station)
+            ? row.polling_station[0] ?? null
+            : row.polling_station ?? null;
+
+          return {
+            emp_id: Number(row.emp_id),
+            name: String(row.name ?? ""),
+            designation: row.designation ? String(row.designation) : null,
+            station_id:
+              row.station_id !== null && row.station_id !== undefined
+                ? Number(row.station_id)
+                : null,
+            polling_station: rawStation
+              ? {
+                  station_id: Number(rawStation.station_id),
+                  name: String(rawStation.name ?? ""),
+                  location: rawStation.location
+                    ? String(rawStation.location)
+                    : null,
+                }
+              : null,
+          };
+        }
       );
 
       setEmployees(normalizedEmployees);
-      setStations((stationRes.data as PollingStationOption[]) ?? []);
+      setStations(
+        (stationRes.data ?? []).map((st) => ({
+          station_id: Number(st.station_id),
+          name: String(st.name ?? ""),
+          location: st.location ? String(st.location) : null,
+        }))
+      );
     } catch (err: unknown) {
       const message =
         err instanceof Error
@@ -214,12 +212,12 @@ export default function AdminEmployeesPage() {
   // Derived KPI metrics
   const stats = useMemo(() => {
     const total = employees.length;
-    const assigned = employees.filter((e) =>
-      Boolean(e.polling_station_id)
-    ).length;
+    const assigned = employees.filter((e) => e.station_id !== null).length;
     const unassigned = total - assigned;
     const coveredStations = new Set(
-      employees.map((e) => e.polling_station_id).filter(Boolean)
+      employees
+        .map((e) => e.station_id)
+        .filter((id): id is number => id !== null)
     ).size;
 
     return { total, assigned, unassigned, coveredStations };
@@ -229,28 +227,29 @@ export default function AdminEmployeesPage() {
   const filteredEmployees = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return employees.filter((emp) => {
+      const status: AssignmentStatus =
+        emp.station_id !== null ? "ASSIGNED" : "UNASSIGNED";
+
       const matchesQuery =
         !q ||
-        emp.full_name.toLowerCase().includes(q) ||
-        emp.cnic.toLowerCase().includes(q) ||
-        emp.email.toLowerCase().includes(q) ||
-        (emp.phone ?? "").toLowerCase().includes(q) ||
-        (emp.polling_station?.name ?? "").toLowerCase().includes(q);
+        emp.name.toLowerCase().includes(q) ||
+        String(emp.emp_id).includes(q) ||
+        (emp.designation ?? "").toLowerCase().includes(q) ||
+        (emp.polling_station?.name ?? "").toLowerCase().includes(q) ||
+        (emp.polling_station?.location ?? "").toLowerCase().includes(q);
 
-      const matchesRole = roleFilter === "ALL" || emp.role === roleFilter;
+      const matchesDesignation =
+        designationFilter === "ALL" || emp.designation === designationFilter;
       const matchesStatus =
-        statusFilter === "ALL" || emp.status === statusFilter;
+        statusFilter === "ALL" || status === statusFilter;
 
-      return matchesQuery && matchesRole && matchesStatus;
+      return matchesQuery && matchesDesignation && matchesStatus;
     });
-  }, [employees, searchQuery, roleFilter, statusFilter]);
+  }, [employees, searchQuery, designationFilter, statusFilter]);
 
   function resetForm() {
-    setFullName("");
-    setCnic("");
-    setEmail("");
-    setPhone("");
-    setRole("Polling Officer");
+    setName("");
+    setDesignation("Polling Officer");
     setStationId("");
     setFormError(null);
   }
@@ -259,52 +258,21 @@ export default function AdminEmployeesPage() {
     event.preventDefault();
     setFormError(null);
 
-    const trimmedName = fullName.trim();
-    const normalizedCnic = formatCnic(cnic.trim());
-    const normalizedEmail = email.trim().toLowerCase();
-    const trimmedPhone = phone.trim();
+    const trimmedName = name.trim();
 
     if (trimmedName.length < 3) {
       setFormError("Full name must be at least 3 characters.");
       return;
     }
 
-    if (!isValidCnic(normalizedCnic)) {
-      setFormError("CNIC must match 12345-1234567-1.");
-      return;
-    }
-
-    if (!isValidEmail(normalizedEmail)) {
-      setFormError("Enter a valid email address.");
-      return;
-    }
-
-    if (
-      employees.some(
-        (e) =>
-          e.cnic === normalizedCnic ||
-          e.email.toLowerCase() === normalizedEmail
-      )
-    ) {
-      setFormError("An employee with this CNIC or email is already registered.");
-      return;
-    }
-
     setIsSaving(true);
     try {
-      const assignedStationId = stationId || null;
-      const computedStatus: EmployeeStatus = assignedStationId
-        ? "ACTIVE"
-        : "UNASSIGNED";
+      const assignedStationId = stationId ? Number(stationId) : null;
 
       const { error } = await supabase.from("employee").insert({
-        full_name: trimmedName,
-        cnic: normalizedCnic,
-        email: normalizedEmail,
-        phone: trimmedPhone || null,
-        role,
-        polling_station_id: assignedStationId,
-        status: computedStatus,
+        name: trimmedName,
+        designation,
+        station_id: assignedStationId,
       });
 
       if (error) {
@@ -323,20 +291,13 @@ export default function AdminEmployeesPage() {
     }
   }
 
-  async function handleReassignStation(
-    employeeId: string,
-    nextStationId: string
-  ) {
-    const cleanStationId = nextStationId || null;
-    const nextStatus: EmployeeStatus = cleanStationId ? "ACTIVE" : "UNASSIGNED";
+  async function handleReassignStation(empId: number, nextStationId: string) {
+    const cleanStationId = nextStationId ? Number(nextStationId) : null;
 
     const { error } = await supabase
       .from("employee")
-      .update({
-        polling_station_id: cleanStationId,
-        status: nextStatus,
-      })
-      .eq("id", employeeId);
+      .update({ station_id: cleanStationId })
+      .eq("emp_id", empId);
 
     if (error) {
       showToast(`Update failed: ${error.message}`);
@@ -344,27 +305,6 @@ export default function AdminEmployeesPage() {
     }
 
     showToast("Polling station assignment updated.");
-    await fetchData();
-  }
-
-  async function handleToggleDutyStatus(employee: EmployeeRecord) {
-    if (!employee.polling_station_id) return;
-    const nextStatus: EmployeeStatus =
-      employee.status === "ON_DUTY" ? "ACTIVE" : "ON_DUTY";
-
-    const { error } = await supabase
-      .from("employee")
-      .update({ status: nextStatus })
-      .eq("id", employee.id);
-
-    if (error) {
-      showToast(`Status update failed: ${error.message}`);
-      return;
-    }
-
-    showToast(
-      `${employee.full_name} marked as ${STATUS_STYLES[nextStatus].label}.`
-    );
     await fetchData();
   }
 
@@ -376,14 +316,14 @@ export default function AdminEmployeesPage() {
       const { error } = await supabase
         .from("employee")
         .delete()
-        .eq("id", employeeToDelete.id);
+        .eq("emp_id", employeeToDelete.emp_id);
 
       if (error) {
         showToast(`Delete failed: ${error.message}`);
         return;
       }
 
-      const removedName = employeeToDelete.full_name;
+      const removedName = employeeToDelete.name;
       setEmployeeToDelete(null);
       showToast(`${removedName} removed.`);
       await fetchData();
@@ -500,21 +440,21 @@ export default function AdminEmployeesPage() {
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by name, CNIC, email, phone, or polling station..."
+            placeholder="Search by employee ID, name, designation, or polling station..."
             className="w-full rounded-lg border border-[#1F2E26] bg-[#090D0B] py-2 pr-3 pl-9 text-sm text-[#F3F4F6] placeholder-[#6B7280] focus:border-[#10B981] focus:outline-none"
           />
         </div>
 
         <select
-          aria-label="Filter by role"
-          value={roleFilter}
-          onChange={(e) => setRoleFilter(e.target.value)}
+          aria-label="Filter by designation"
+          value={designationFilter}
+          onChange={(e) => setDesignationFilter(e.target.value)}
           className="rounded-lg border border-[#1F2E26] bg-[#090D0B] px-3 py-2 text-sm text-[#F3F4F6] focus:border-[#10B981] focus:outline-none"
         >
-          <option value="ALL">All Roles</option>
-          {ROLE_OPTIONS.map((r) => (
-            <option key={r} value={r}>
-              {r}
+          <option value="ALL">All Designations</option>
+          {DESIGNATION_OPTIONS.map((d) => (
+            <option key={d} value={d}>
+              {d}
             </option>
           ))}
         </select>
@@ -526,8 +466,7 @@ export default function AdminEmployeesPage() {
           className="rounded-lg border border-[#1F2E26] bg-[#090D0B] px-3 py-2 text-sm text-[#F3F4F6] focus:border-[#10B981] focus:outline-none"
         >
           <option value="ALL">All Statuses</option>
-          <option value="ACTIVE">Assigned (Active)</option>
-          <option value="ON_DUTY">On Duty</option>
+          <option value="ASSIGNED">Assigned</option>
           <option value="UNASSIGNED">Reserve (Unassigned)</option>
         </select>
       </div>
@@ -573,9 +512,9 @@ export default function AdminEmployeesPage() {
             <table className="w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-[#1F2E26] bg-[#090D0B] text-xs font-medium tracking-wider text-[#9CA3AF] uppercase">
+                  <th className="px-4 py-3.5">ID</th>
                   <th className="px-4 py-3.5">Employee</th>
-                  <th className="px-4 py-3.5">CNIC</th>
-                  <th className="px-4 py-3.5">Role</th>
+                  <th className="px-4 py-3.5">Designation</th>
                   <th className="px-4 py-3.5">Polling Station</th>
                   <th className="px-4 py-3.5">Status</th>
                   <th className="px-4 py-3.5 text-right">Actions</th>
@@ -583,31 +522,33 @@ export default function AdminEmployeesPage() {
               </thead>
               <tbody className="divide-y divide-[#1F2E26]">
                 {filteredEmployees.map((emp) => {
-                  const statusStyle = STATUS_STYLES[emp.status];
+                  const status: AssignmentStatus =
+                    emp.station_id !== null ? "ASSIGNED" : "UNASSIGNED";
+                  const statusStyle = STATUS_STYLES[status];
+
                   return (
                     <tr
-                      key={emp.id}
+                      key={emp.emp_id}
                       className="transition-colors hover:bg-[#10B981]/5"
                     >
+                      <td className="px-4 py-3.5 font-mono text-xs text-[#9CA3AF]">
+                        #{emp.emp_id}
+                      </td>
+
                       <td className="px-4 py-3.5">
                         <div className="font-medium text-[#F3F4F6]">
-                          {emp.full_name}
+                          {emp.name}
                         </div>
-                        <div className="text-xs text-[#9CA3AF]">{emp.email}</div>
-                        {emp.phone && (
-                          <div className="font-mono text-xs text-[#6B7280]">
-                            {emp.phone}
+                        {emp.polling_station?.location && (
+                          <div className="text-xs text-[#6B7280]">
+                            {emp.polling_station.location}
                           </div>
                         )}
                       </td>
 
-                      <td className="px-4 py-3.5 font-mono text-xs text-[#F3F4F6]">
-                        {emp.cnic}
-                      </td>
-
                       <td className="px-4 py-3.5">
                         <span className="inline-flex items-center rounded-md border border-[#1F2E26] bg-[#090D0B] px-2.5 py-1 text-xs font-medium text-[#F3F4F6]">
-                          {emp.role}
+                          {emp.designation ?? "Unassigned Role"}
                         </span>
                       </td>
 
@@ -618,16 +559,23 @@ export default function AdminEmployeesPage() {
                             aria-hidden="true"
                           />
                           <select
-                            aria-label={`Assign polling station for ${emp.full_name}`}
-                            value={emp.polling_station_id ?? ""}
-                            onChange={(e) =>
-                              handleReassignStation(emp.id, e.target.value)
+                            aria-label={`Assign polling station for ${emp.name}`}
+                            value={
+                              emp.station_id !== null
+                                ? String(emp.station_id)
+                                : ""
                             }
-                            className="max-w-[200px] rounded-lg border border-[#1F2E26] bg-[#090D0B] px-2.5 py-1 text-xs text-[#F3F4F6] focus:border-[#10B981] focus:outline-none"
+                            onChange={(e) =>
+                              handleReassignStation(emp.emp_id, e.target.value)
+                            }
+                            className="max-w-[220px] rounded-lg border border-[#1F2E26] bg-[#090D0B] px-2.5 py-1 text-xs text-[#F3F4F6] focus:border-[#10B981] focus:outline-none"
                           >
                             <option value="">Unassigned</option>
                             {stations.map((st) => (
-                              <option key={st.id} value={st.id}>
+                              <option
+                                key={st.station_id}
+                                value={String(st.station_id)}
+                              >
                                 {st.name}
                               </option>
                             ))}
@@ -636,35 +584,21 @@ export default function AdminEmployeesPage() {
                       </td>
 
                       <td className="px-4 py-3.5">
-                        {emp.polling_station_id ? (
-                          <button
-                            type="button"
-                            onClick={() => handleToggleDutyStatus(emp)}
-                            title="Click to toggle Assigned / On Duty"
-                            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-opacity hover:opacity-85 ${statusStyle.badgeClass}`}
-                          >
-                            <span
-                              className={`h-1.5 w-1.5 rounded-full ${statusStyle.dotClass}`}
-                            />
-                            {statusStyle.label}
-                          </button>
-                        ) : (
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusStyle.badgeClass}`}
+                        >
                           <span
-                            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusStyle.badgeClass}`}
-                          >
-                            <span
-                              className={`h-1.5 w-1.5 rounded-full ${statusStyle.dotClass}`}
-                            />
-                            {statusStyle.label}
-                          </span>
-                        )}
+                            className={`h-1.5 w-1.5 rounded-full ${statusStyle.dotClass}`}
+                          />
+                          {statusStyle.label}
+                        </span>
                       </td>
 
                       <td className="px-4 py-3.5 text-right">
                         <button
                           type="button"
                           onClick={() => setEmployeeToDelete(emp)}
-                          aria-label={`Remove ${emp.full_name}`}
+                          aria-label={`Remove ${emp.name}`}
                           className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-transparent p-1.5 text-[#9CA3AF] transition-colors hover:border-[#EF4444]/40 hover:bg-[#2A0D10] hover:text-[#EF4444]"
                         >
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -734,8 +668,8 @@ export default function AdminEmployeesPage() {
                   id="emp-name"
                   type="text"
                   required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
                   placeholder="Ayesha Siddiqui"
                   className="w-full rounded-lg border border-[#1F2E26] bg-[#090D0B] px-3 py-2 text-sm text-[#F3F4F6] placeholder-[#6B7280] focus:border-[#10B981] focus:outline-none"
                 />
@@ -744,77 +678,22 @@ export default function AdminEmployeesPage() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <label
-                    htmlFor="emp-cnic"
+                    htmlFor="emp-designation"
                     className="block text-xs font-medium text-[#9CA3AF]"
                   >
-                    CNIC
-                  </label>
-                  <input
-                    id="emp-cnic"
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={15}
-                    required
-                    value={cnic}
-                    onChange={(e) => setCnic(formatCnic(e.target.value))}
-                    placeholder="12345-1234567-1"
-                    className="w-full rounded-lg border border-[#1F2E26] bg-[#090D0B] px-3 py-2 font-mono text-sm text-[#F3F4F6] placeholder-[#6B7280] focus:border-[#10B981] focus:outline-none"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="emp-phone"
-                    className="block text-xs font-medium text-[#9CA3AF]"
-                  >
-                    Phone (Optional)
-                  </label>
-                  <input
-                    id="emp-phone"
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="0300-1234567"
-                    className="w-full rounded-lg border border-[#1F2E26] bg-[#090D0B] px-3 py-2 text-sm text-[#F3F4F6] placeholder-[#6B7280] focus:border-[#10B981] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="emp-email"
-                  className="block text-xs font-medium text-[#9CA3AF]"
-                >
-                  Official Email
-                </label>
-                <input
-                  id="emp-email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="staff@electys.gov.pk"
-                  className="w-full rounded-lg border border-[#1F2E26] bg-[#090D0B] px-3 py-2 text-sm text-[#F3F4F6] placeholder-[#6B7280] focus:border-[#10B981] focus:outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="emp-role"
-                    className="block text-xs font-medium text-[#9CA3AF]"
-                  >
-                    Designation / Role
+                    Designation
                   </label>
                   <select
-                    id="emp-role"
-                    value={role}
-                    onChange={(e) => setRole(e.target.value as EmployeeRole)}
+                    id="emp-designation"
+                    value={designation}
+                    onChange={(e) =>
+                      setDesignation(e.target.value as EmployeeDesignation)
+                    }
                     className="w-full rounded-lg border border-[#1F2E26] bg-[#090D0B] px-3 py-2 text-sm text-[#F3F4F6] focus:border-[#10B981] focus:outline-none"
                   >
-                    {ROLE_OPTIONS.map((r) => (
-                      <option key={r} value={r}>
-                        {r}
+                    {DESIGNATION_OPTIONS.map((d) => (
+                      <option key={d} value={d}>
+                        {d}
                       </option>
                     ))}
                   </select>
@@ -835,7 +714,7 @@ export default function AdminEmployeesPage() {
                   >
                     <option value="">Assign later (Reserve)</option>
                     {stations.map((st) => (
-                      <option key={st.id} value={st.id}>
+                      <option key={st.station_id} value={String(st.station_id)}>
                         {st.name}
                       </option>
                     ))}
@@ -887,11 +766,9 @@ export default function AdminEmployeesPage() {
             </h2>
             <p className="mt-2 text-sm text-[#9CA3AF]">
               Remove{" "}
-              <strong className="text-[#F3F4F6]">
-                {employeeToDelete.full_name}
-              </strong>{" "}
-              (<span className="font-mono">{employeeToDelete.cnic}</span>) from
-              the election staff roster?
+              <strong className="text-[#F3F4F6]">{employeeToDelete.name}</strong>{" "}
+              (<span className="font-mono">#{employeeToDelete.emp_id}</span>)
+              from the election staff roster?
             </p>
 
             <div className="mt-5 flex items-center justify-end gap-3">
