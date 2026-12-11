@@ -40,7 +40,7 @@ export default function AdminSidebar() {
       {/* Mobile Compact Horizontal Nav */}
       <nav
         aria-label="Admin navigation"
-        className="flex items-center gap-1 overflow-x-auto border-b border-[#1F2E26] bg-[#E8F5EE] px-4 py-2 lg:hidden"
+        className="flex items-center gap-1 overflow-x-auto border-b border-[#1F2E26] bg-[#01411C] px-4 py-2 lg:hidden"
       >
         {ADMIN_NAV_LINKS.map((link) => {
           const Icon = link.icon;
@@ -65,7 +65,7 @@ export default function AdminSidebar() {
 
       {/* Desktop Collapsible Sidebar */}
       <aside
-        className={`hidden shrink-0 border-r border-[#1F2E26] bg-[#E8F5EE] transition-[width] duration-200 lg:flex lg:flex-col ${
+        className={`hidden shrink-0 border-r border-[#1F2E26] bg-[#01411C] transition-[width] duration-200 lg:flex lg:flex-col ${
           collapsed ? "w-14" : "w-52"
         }`}
       >
