@@ -1,8 +1,15 @@
 import Link from "next/link";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import LiveResultsView from "@/components/results/LiveResultsView";
+import { createClient } from "@/utils/supabase/server"; // update if your helper lives elsewhere, e.g. @/lib/supabase/server
 
-export default function HomePage() {
+export default async function HomePage() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const isAdmin = user?.app_metadata?.role === "admin";
+
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
       {/* CTA Hero Banner */}
@@ -28,20 +35,17 @@ export default function HomePage() {
             Make Your Vote Count—Securely &amp; Transparently
           </h1>
 
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#9CA3AF] sm:text-base">
-            Register with your CNIC and email in minutes to verify your eligibility,
-            or sign in to cast your ballot and monitor live election tallies.
-          </p>
-
           <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            {!isAdmin && (
+              <Link
+                href="/register"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#10B981] px-5 py-2.5 text-sm font-semibold text-[#090D0B] transition-colors hover:bg-[#22C55E] sm:w-auto"
+              >
+                <span>Register to Vote</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            )}
             <Link
-              href="/register"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#10B981] px-5 py-2.5 text-sm font-semibold text-[#090D0B] transition-colors hover:bg-[#22C55E] sm:w-auto"
-            >
-              <span>Register to Vote</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
- <Link
               href="/faq"
               className="inline-flex w-full items-center justify-center rounded-lg border border-[#1F2E26] bg-[#090D0B] px-5 py-2.5 text-sm font-medium text-[#F3F4F6] transition-colors hover:border-[#10B981]/60 hover:text-[#22C55E] sm:w-auto"
             >
