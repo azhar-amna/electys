@@ -401,6 +401,10 @@ export default function LiveResultsClient({
               </p>
             </div>
           </div>
+          {/* Results Disclaimer */}
+<p className="text-xs leading-relaxed text-[#9CA3AF]">
+  Displayed results are subject to verification and official certification.
+</p>
 
 {/* Leading Candidate Highlight */}
 {leaderboard.length > 0 && leaderboard[0].votes > 0 && (
