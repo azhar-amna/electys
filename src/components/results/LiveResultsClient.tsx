@@ -402,6 +402,60 @@ export default function LiveResultsClient({
             </div>
           </div>
 
+{/* Leading Candidate Highlight */}
+{leaderboard.length > 0 && leaderboard[0].votes > 0 && (
+  <div className="ems-card rounded-xl border border-[#10B981]/30 bg-[#052E16]/20 p-5">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h2 className="text-base font-semibold text-[#F3F4F6]">
+        🏆 {leaderboard.length > 1 &&
+        leaderboard[0].votes === leaderboard[1].votes
+          ? "Tied for Lead"
+          : "Currently Leading"}
+      </h2>
+
+      <span className="rounded-full bg-[#10B981]/15 px-3 py-1 text-xs font-semibold text-[#22C55E]">
+        {leaderboard[0].percentage.toFixed(1)}%
+      </span>
+    </div>
+
+    <div className="mt-5 flex items-center gap-5">
+      {/* Circular Vote Percentage */}
+      <div
+        className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full"
+        style={{
+          background: `conic-gradient(#10B981 ${Math.min(
+            100,
+            Math.max(0, leaderboard[0].percentage)
+          )}%, #1F2E26 0)`,
+        }}
+      >
+        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#090D0B]">
+          <span className="font-mono text-lg font-bold text-[#22C55E]">
+            {leaderboard[0].percentage.toFixed(1)}%
+          </span>
+        </div>
+      </div>
+
+      {/* Leading Candidate Details */}
+      <div className="min-w-0">
+        <h3 className="truncate text-lg font-bold text-white">
+          {leaderboard[0].candidate.name}
+        </h3>
+
+        <p className="mt-1 text-sm text-[#10B981]">
+          {leaderboard[0].candidate.political_party?.party_name ??
+            "Independent"}
+        </p>
+
+        <p className="mt-2 font-mono text-sm text-[#D1D5DB]">
+          {leaderboard[0].votes.toLocaleString()} votes
+        </p>
+      </div>
+    </div>
+  </div>
+)}
+
+
           {/* Standings */}
           <section className="ems-card divide-y divide-[#1F2E26] overflow-hidden">
             {isLoadingElection ? (
