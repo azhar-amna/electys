@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server"; // adjust path to your Supabase server helper
+import { createClient } from "@/utils/supabase/server"; // adjust path to your Supabase server helper
 
 export default async function HomePage() {
   const supabase = await createClient();
