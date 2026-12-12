@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* =========================================================
+   1. DEFAULT THEME: LIGHT + CIVIC EMERALD
+   ========================================================= */
 :root {
   color-scheme: light;
 
@@ -13,6 +16,7 @@
   --accent-emerald: #087C50;
   --accent-emerald-bright: #0A9662;
   --accent-emerald-deep: #E2F3E9;
+  --selection-bg: #BCE8D0;
 
   --text-primary: #183629;
   --text-muted: #64786D;
@@ -24,6 +28,125 @@
   --status-warning-bg: #FFF5DD;
 }
 
+/* =========================================================
+   2. DARK MODE (Uses your original deep obsidian palette!)
+   ========================================================= */
+.dark {
+  color-scheme: dark;
+
+  --bg-obsidian: #090D0B;
+  --bg-obsidian-alt: #0E1411;
+  --bg-surface: #111814;
+  --bg-surface-elevated: #161F1A;
+  --border-subtle: #1F2E26;
+  --border-strong: #2C4337;
+
+  --accent-emerald: #10B981;
+  --accent-emerald-bright: #22C55E;
+  --accent-emerald-deep: #052E16;
+  --selection-bg: #064E3B;
+
+  --text-primary: #F3F4F6;
+  --text-muted: #9CA3AF;
+  --text-dim: #6B7280;
+
+  --status-danger: #EF4444;
+  --status-danger-bg: rgba(239, 68, 68, 0.15);
+  --status-warning: #F59E0B;
+  --status-warning-bg: rgba(245, 158, 11, 0.15);
+}
+
+/* =========================================================
+   3. ADDITIONAL COLOR THEMES (Light & Dark variants)
+   ========================================================= */
+
+/* --- ROYAL BLUE --- */
+[data-theme="royal"] {
+  --bg-obsidian: #F4F6FA;
+  --bg-obsidian-alt: #EAEFF7;
+  --border-subtle: #DCE3F0;
+  --border-strong: #B8C6E0;
+  --accent-emerald: #1D4ED8;
+  --accent-emerald-bright: #2563EB;
+  --accent-emerald-deep: #DBEAFE;
+  --selection-bg: #BFDBFE;
+  --text-primary: #172554;
+  --text-muted: #5B6B8C;
+}
+.dark[data-theme="royal"] {
+  --bg-obsidian: #090B10;
+  --bg-obsidian-alt: #0E121B;
+  --bg-surface: #111622;
+  --bg-surface-elevated: #161D2C;
+  --border-subtle: #1E293B;
+  --border-strong: #334155;
+  --accent-emerald: #3B82F6;
+  --accent-emerald-bright: #60A5FA;
+  --accent-emerald-deep: #172554;
+  --selection-bg: #1E3A8A;
+  --text-primary: #F8FAFC;
+  --text-muted: #94A3B8;
+}
+
+/* --- SOVEREIGN VIOLET --- */
+[data-theme="violet"] {
+  --bg-obsidian: #F7F5FA;
+  --bg-obsidian-alt: #EFEBF7;
+  --border-subtle: #E4DCF0;
+  --border-strong: #C9B8E0;
+  --accent-emerald: #6D28D9;
+  --accent-emerald-bright: #7C3AED;
+  --accent-emerald-deep: #EDE9FE;
+  --selection-bg: #DDD6FE;
+  --text-primary: #2E1065;
+  --text-muted: #6E6185;
+}
+.dark[data-theme="violet"] {
+  --bg-obsidian: #0C0910;
+  --bg-obsidian-alt: #130E1B;
+  --bg-surface: #181122;
+  --bg-surface-elevated: #20162D;
+  --border-subtle: #2B1E3B;
+  --border-strong: #3F2C56;
+  --accent-emerald: #8B5CF6;
+  --accent-emerald-bright: #A78BFA;
+  --accent-emerald-deep: #2E1065;
+  --selection-bg: #4C1D95;
+  --text-primary: #F8FAFC;
+  --text-muted: #A199B2;
+}
+
+/* --- CIVIC CRIMSON --- */
+[data-theme="crimson"] {
+  --bg-obsidian: #FAF5F5;
+  --bg-obsidian-alt: #F5EBEB;
+  --border-subtle: #EEDCDC;
+  --border-strong: #DCB8B8;
+  --accent-emerald: #BE123C;
+  --accent-emerald-bright: #E11D48;
+  --accent-emerald-deep: #FFE4E6;
+  --selection-bg: #FECDD3;
+  --text-primary: #4C0519;
+  --text-muted: #826168;
+}
+.dark[data-theme="crimson"] {
+  --bg-obsidian: #10090B;
+  --bg-obsidian-alt: #1A0E11;
+  --bg-surface: #211115;
+  --bg-surface-elevated: #2B161B;
+  --border-subtle: #3A1E25;
+  --border-strong: #522B35;
+  --accent-emerald: #F43F5E;
+  --accent-emerald-bright: #FB7185;
+  --accent-emerald-deep: #4C0519;
+  --selection-bg: #881337;
+  --text-primary: #F8FAFC;
+  --text-muted: #B2999E;
+}
+
+/* =========================================================
+   4. TAILWIND v4 THEME MAPPING
+   ========================================================= */
 @theme inline {
   --color-background: var(--bg-obsidian);
   --color-background-alt: var(--bg-obsidian-alt);
@@ -45,12 +168,16 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
+/* =========================================================
+   5. DYNAMIC OVERRIDES (Now powered by CSS Variables!)
+   ========================================================= */
 html,
 body {
-  background: #F4F7F5 !important;
-  color: #183629 !important;
+  background: var(--bg-obsidian) !important;
+  color: var(--text-primary) !important;
   font-family: var(--font-sans);
   scroll-behavior: smooth;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 body {
@@ -58,83 +185,89 @@ body {
 }
 
 ::selection {
-  background: #BCE8D0;
-  color: #183629;
+  background: var(--selection-bg);
+  color: var(--text-primary);
 }
 
-/* Replace existing dark Tailwind backgrounds */
+/* Backgrounds */
 [class*="bg-[#090D0B]"] {
-  background-color: #F4F7F5 !important;
+  background-color: var(--bg-obsidian) !important;
 }
 
 [class*="bg-[#111814]"],
 [class*="bg-[#161F1A]"] {
-  background-color: #FFFFFF !important;
+  background-color: var(--bg-surface) !important;
 }
 
 [class*="bg-[#052E16]"] {
-  background-color: #E2F3E9 !important;
+  background-color: var(--accent-emerald-deep) !important;
 }
 
 /* Text colours */
 [class*="text-[#F3F4F6]"] {
-  color: #183629 !important;
+  color: var(--text-primary) !important;
 }
 
 [class*="text-[#9CA3AF]"] {
-  color: #64786D !important;
+  color: var(--text-muted) !important;
 }
 
 [class*="text-[#22C55E]"],
 [class*="text-[#10B981]"] {
-  color: #087C50 !important;
+  color: var(--accent-emerald) !important;
 }
 
 /* Borders */
 [class*="border-[#1F2E26]"],
 [class*="border-[#2C4337]"] {
-  border-color: #DCE7E0 !important;
+  border-color: var(--border-subtle) !important;
 }
 
-/* Main green buttons */
+/* Main accent buttons */
 [class*="bg-[#10B981]"],
 [class*="bg-[#22C55E]"] {
-  background-color: #087C50 !important;
+  background-color: var(--accent-emerald) !important;
   color: #FFFFFF !important;
+}
+
+[class*="bg-[#10B981]"]:hover,
+[class*="bg-[#22C55E]"]:hover {
+  background-color: var(--accent-emerald-bright) !important;
 }
 
 /* Form fields */
 input,
 select,
 textarea {
-  background-color: #FFFFFF !important;
-  color: #183629 !important;
-  border-color: #C8D9CE !important;
+  background-color: var(--bg-surface) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-strong) !important;
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: #829188 !important;
+  color: var(--text-dim) !important;
 }
 
 /* Cards */
 .ems-card,
 .ems-card-elevated {
-  background-color: #FFFFFF !important;
-  border: 1px solid #DCE7E0 !important;
+  background-color: var(--bg-surface) !important;
+  border: 1px solid var(--border-subtle) !important;
   border-radius: 12px;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 /* Navbar */
 header {
-  background-color: #FFFFFF !important;
-  border-color: #DCE7E0 !important;
+  background-color: var(--bg-surface) !important;
+  border-color: var(--border-subtle) !important;
 }
 
 /* Footer */
 footer {
-  background-color: #EAF1ED !important;
-  border-color: #DCE7E0 !important;
+  background-color: var(--bg-obsidian-alt) !important;
+  border-color: var(--border-subtle) !important;
 }
 
 /* Scrollbar */
@@ -143,14 +276,14 @@ footer {
 }
 
 ::-webkit-scrollbar-track {
-  background: #F4F7F5;
+  background: var(--bg-obsidian);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #B8CFC0;
+  background: var(--border-strong);
   border-radius: 20px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #087C50;
+  background: var(--accent-emerald);
 }
