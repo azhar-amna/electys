@@ -55,7 +55,7 @@ export default function HomePage() {
         />
 
         <div className="relative mx-auto max-w-2xl">
-         <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/60 bg-emerald-950 px-4 py-2 text-sm font-bold tracking-wide text-white shadow-lg shadow-emerald-500/20">
+<span className="inline-flex items-center gap-1.5 rounded-full border border-[#10B981]/30 bg-[#052E16]/70 px-3 py-1 text-xs font-medium text-white">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
             Verified Digital Election Portal
           </span>
