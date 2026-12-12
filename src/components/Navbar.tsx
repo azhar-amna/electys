@@ -107,7 +107,7 @@ export default function Navbar() {
             )}
 
             <span
-              className="hidden max-w-[140px] truncate rounded-full border border-[#1F2E26] bg-[#090D0B] px-2.5 py-1 text-[11px] text-[#9CA3AF] sm:inline-block"
+              className="hidden max-w-[140px] truncate rounded-full border border-[#1F2E26] bg-[#090D0B] px-2.5 py-1 text-[11px] text-white sm:inline-block"
               title={user.email ?? undefined}
             >
               {user.email}
@@ -122,7 +122,7 @@ export default function Navbar() {
               className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border border-[#1F2E26] bg-[#090D0B] px-2.5 text-xs font-medium text-[#9CA3AF] transition-colors hover:border-[#EF4444]/50 hover:text-[#EF4444] disabled:opacity-50"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Logout</span>
+              <span className="hidden text-white sm:inline">Logout</span>
             </button>
           </div>
         ) : (
