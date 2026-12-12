@@ -61,7 +61,9 @@ export default function FaqPage() {
                 +
               </span>
             </summary>
-            <p className="mt-3 text-sm leading-relaxed text-slate-600">
+            <p className="mt-3 text-sm leading-relaxed"
+              style={{ color: "#000000" }}
+>
               {item.a}
             </p>
           </details>
