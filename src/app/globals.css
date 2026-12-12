@@ -1,27 +1,27 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  --bg-obsidian: #F4F7F5;
-  --bg-obsidian-alt: #EAF1ED;
-  --bg-surface: #FFFFFF;
-  --bg-surface-elevated: #F8FBF9;
-  --border-subtle: #DCE7E0;
-  --border-strong: #B8CFC0;
+  --bg-obsidian: #090D0B;
+  --bg-obsidian-alt: #0E1411;
+  --bg-surface: #111814;
+  --bg-surface-elevated: #161F1A;
+  --border-subtle: #1F2E26;
+  --border-strong: #2C4337;
 
-  --accent-emerald: #087C50;
-  --accent-emerald-bright: #0A9662;
-  --accent-emerald-deep: #E2F3E9;
+  --accent-emerald: #10B981;
+  --accent-emerald-bright: #22C55E;
+  --accent-emerald-deep: #052E16;
 
-  --text-primary: #183629;
-  --text-muted: #64786D;
-  --text-dim: #829188;
+  --text-primary: #F3F4F6;
+  --text-muted: #9CA3AF;
+  --text-dim: #6B7280;
 
-  --status-danger: #DC2626;
-  --status-danger-bg: #FEECEC;
-  --status-warning: #B7791F;
-  --status-warning-bg: #FFF5DD;
+  --status-danger: #EF4444;
+  --status-danger-bg: rgba(239, 68, 68, 0.15);
+  --status-warning: #F59E0B;
+  --status-warning-bg: rgba(245, 158, 11, 0.15);
 }
 
 @theme inline {
