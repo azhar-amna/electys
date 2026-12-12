@@ -23,6 +23,29 @@
   --status-warning: #B7791F;
   --status-warning-bg: #FFF5DD;
 }
+.dark {
+  color-scheme: dark;
+
+  --bg-obsidian: #090D0B;
+  --bg-obsidian-alt: #0E1411;
+  --bg-surface: #111814;
+  --bg-surface-elevated: #161F1A;
+  --border-subtle: #1F2E26;
+  --border-strong: #2C4337;
+
+  --accent-emerald: #10B981;
+  --accent-emerald-bright: #22C55E;
+  --accent-emerald-deep: #052E16;
+
+  --text-primary: #F3F4F6;
+  --text-muted: #9CA3AF;
+  --text-dim: #6B7280;
+
+  --status-danger: #EF4444;
+  --status-danger-bg: rgba(239, 68, 68, 0.15);
+  --status-warning: #F59E0B;
+  --status-warning-bg: rgba(245, 158, 11, 0.15);
+}
 
 @theme inline {
   --color-background: var(--bg-obsidian);
@@ -47,8 +70,8 @@
 
 html,
 body {
-  background: #F4F7F5 !important;
-  color: #183629 !important;
+  background: var(--bg-obsidian) !important;
+  color: var(--text-primary) !important;
   font-family: var(--font-sans);
   scroll-behavior: smooth;
 }
@@ -120,8 +143,8 @@ textarea::placeholder {
 /* Cards */
 .ems-card,
 .ems-card-elevated {
-  background-color: #FFFFFF !important;
-  border: 1px solid #DCE7E0 !important;
+  background-color: var(--bg-surface) !important;
+  border: 1px solid var(--border-subtle) !important;
   border-radius: 12px;
 }
 
