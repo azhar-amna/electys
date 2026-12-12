@@ -529,7 +529,7 @@ export default function LiveResultsClient({
                         <p className="text-base font-semibold text-[#F3F4F6]">
                           {votes.toLocaleString()}
                         </p>
-                        <p className="text-xs text-[#22C55E]">
+                        <p className="text-xs text-white">
                           {percentage.toFixed(1)}%
                         </p>
                       </div>
