@@ -33,12 +33,19 @@ const FAQS = [
 export default function FaqPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-10">
-      <h1 className="text-3xl font-bold text-slate-800">
-        Frequently Asked Questions
-      </h1>
-      <p className="mt-2 text-sm text-slate-600">
-        Quick answers about voting on Electys.
-      </p>
+      
+<h1 className="text-3xl font-bold text-[#071A13]">
+  <span className="inline-block bg-[#10B981] px-3 py-1 rounded-md">
+    Frequently Asked Questions
+  </span>
+</h1>
+
+<p className="mt-3 text-sm font-medium text-[#D1FAE5]">
+  <span className="inline-block bg-[#1D4031] px-3 py-1.5 rounded-md border border-[#10B981]/30">
+    Quick answers about voting on Electys.
+  </span>
+</p>
+
 
       <div className="mt-8 flex flex-col gap-3">
         {FAQS.map((item) => (
