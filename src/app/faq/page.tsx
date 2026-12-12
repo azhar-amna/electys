@@ -34,8 +34,10 @@ export default function FaqPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-10">
       
-<h1 className="text-3xl font-bold text-black">
-  <span className="inline-block bg-[#10B981] px-3 py-1 rounded-md">
+<h1 className="text-3xl font-bold">
+  <span className="inline-block bg-[#10B981] px-3 py-1 rounded-md"
+    style={{ color: "#000000" }}
+  >
     Frequently Asked Questions
   </span>
 </h1>
