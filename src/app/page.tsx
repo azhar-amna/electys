@@ -55,10 +55,12 @@ export default function HomePage() {
         />
 
         <div className="relative mx-auto max-w-2xl">
-<span className="inline-flex items-center gap-1.5 rounded-full border border-[#10B981]/30 bg-[#052E16]/70 px-3 py-1 text-xs font-medium text-white">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            Verified Digital Election Portal
-          </span>
+<span className="inline-flex items-center gap-1.5 rounded-full border border-[#10B981]/30 bg-[#052E16]/70 px-3 py-1 text-xs font-medium text-[#22C55E]">
+  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+  <span className="text-white">
+    Verified Digital Election Portal
+  </span>
+</span>
 
           <h1
             id="hero-heading"
