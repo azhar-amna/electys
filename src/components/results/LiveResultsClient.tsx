@@ -413,7 +413,8 @@ export default function LiveResultsClient({
           : "Currently Leading"}
       </h2>
 
-      <span className="rounded-full bg-[#10B981]/15 px-3 py-1 text-xs font-semibold text-white">
+      <span className="rounded-full bg-[#10B981]/15 px-3 py-1 text-xs font-semibold"style={{ color: "#FFFFFF" }}
+>
         {leaderboard[0].percentage.toFixed(1)}%
       </span>
     </div>
