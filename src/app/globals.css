@@ -240,6 +240,82 @@ footer {
    FOCUS ACCESSIBILITY
 ================================= */
 
+/* ===== Soft Colourful Electys Background ===== */
+
+html,
+body {
+  background-image:
+    radial-gradient(
+      circle at 10% 10%,
+      rgba(16, 185, 129, 0.12),
+      transparent 35%
+    ),
+    radial-gradient(
+      circle at 90% 20%,
+      rgba(96, 165, 250, 0.10),
+      transparent 35%
+    ),
+    radial-gradient(
+      circle at 50% 100%,
+      rgba(167, 139, 250, 0.10),
+      transparent 40%
+    ) !important;
+
+  background-attachment: fixed;
+}
+
+/* Softer colourful cards */
+
+.ems-card,
+.ems-card-elevated {
+  background: linear-gradient(
+    135deg,
+    #FFFFFF,
+    #F0FAF5
+  ) !important;
+
+  border: 1px solid #D5EDE0 !important;
+  box-shadow: 0 4px 15px rgba(16, 80, 50, 0.06);
+}
+
+/* Card hover */
+
+.ems-card:hover,
+.ems-card-elevated:hover {
+  border-color: #86D6AE !important;
+  box-shadow: 0 8px 22px rgba(16, 185, 129, 0.12);
+}
+
+/* Navbar */
+
+header {
+  background: linear-gradient(
+    90deg,
+    #FFFFFF,
+    #F0FAF5
+  ) !important;
+}
+
+/* Footer */
+
+footer {
+  background: linear-gradient(
+    135deg,
+    #E8F5ED,
+    #EDF4FA
+  ) !important;
+}
+
+/* Smooth transitions */
+
+.ems-card,
+.ems-card-elevated,
+button,
+a {
+  transition: all 0.25s ease;
+}
+
+
 :focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 3px;
