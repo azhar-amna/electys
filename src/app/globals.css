@@ -1,156 +1,246 @@
+
 @import "tailwindcss";
+
+/* =================================
+   ELECTYS - BLACK & GREEN THEME
+================================= */
 
 :root {
   color-scheme: dark;
 
-  --bg-obsidian: #090D0B;
-  --bg-obsidian-alt: #0E1411;
-  --bg-surface: #111814;
-  --bg-surface-elevated: #161F1A;
-  --border-subtle: #1F2E26;
-  --border-strong: #2C4337;
+  --background: #090D0B;
+  --background-alt: #0E1411;
+  --surface: #111814;
+  --surface-elevated: #18221C;
 
-  --accent-emerald: #10B981;
-  --accent-emerald-bright: #22C55E;
-  --accent-emerald-deep: #052E16;
+  --primary: #10B981;
+  --primary-hover: #059669;
+  --primary-light: #34D399;
+  --primary-dark: #064E3B;
 
-  --text-primary: #F3F4F6;
-  --text-muted: #9CA3AF;
-  --text-dim: #6B7280;
+  --foreground: #F3F4F6;
+  --muted: #9CA3AF;
+  --dim: #6B7280;
 
-  --status-danger: #EF4444;
-  --status-danger-bg: rgba(239, 68, 68, 0.15);
-  --status-warning: #F59E0B;
-  --status-warning-bg: rgba(245, 158, 11, 0.15);
+  --border: #26382E;
+  --border-hover: #3B5947;
+
+  --success: #22C55E;
+  --warning: #FBBF24;
+  --danger: #F87171;
+  --info: #60A5FA;
 }
 
 @theme inline {
-  --color-background: var(--bg-obsidian);
-  --color-background-alt: var(--bg-obsidian-alt);
-  --color-surface: var(--bg-surface);
-  --color-surface-elevated: var(--bg-surface-elevated);
-  --color-border-subtle: var(--border-subtle);
-  --color-border-strong: var(--border-strong);
-  --color-emerald-accent: var(--accent-emerald);
-  --color-emerald-bright: var(--accent-emerald-bright);
-  --color-emerald-badge: var(--accent-emerald-deep);
-  --color-foreground: var(--text-primary);
-  --color-muted: var(--text-muted);
-  --color-dim: var(--text-dim);
-  --color-danger: var(--status-danger);
-  --color-danger-bg: var(--status-danger-bg);
-  --color-warning: var(--status-warning);
-  --color-warning-bg: var(--status-warning-bg);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-background: var(--background);
+  --color-background-alt: var(--background-alt);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+
+  --color-emerald-accent: var(--primary);
+  --color-emerald-bright: var(--primary-light);
+
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-dim: var(--dim);
+
+  --color-border-subtle: var(--border);
+  --color-border-strong: var(--border-hover);
+
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+
+  --font-sans: var(--font-geist-sans), Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
 }
 
-html,
-body {
-  background: #F4F7F5 !important;
-  color: #183629 !important;
-  font-family: var(--font-sans);
+/* =================================
+   GLOBAL STYLES
+================================= */
+
+html {
   scroll-behavior: smooth;
+  background: var(--background);
 }
 
 body {
-  background-image: none !important;
+  background: var(--background) !important;
+  color: var(--foreground) !important;
+  font-family: var(--font-sans);
 }
+
+/* =================================
+   SELECTION
+================================= */
 
 ::selection {
-  background: #BCE8D0;
-  color: #183629;
+  background: var(--primary);
+  color: #04110B;
 }
 
-/* Replace existing dark Tailwind backgrounds */
-[class*="bg-[#090D0B]"] {
-  background-color: #F4F7F5 !important;
-}
+/* =================================
+   SCROLLBAR
+================================= */
 
-[class*="bg-[#111814]"],
-[class*="bg-[#161F1A]"] {
-  background-color: #FFFFFF !important;
-}
-
-[class*="bg-[#052E16]"] {
-  background-color: #E2F3E9 !important;
-}
-
-/* Text colours */
-[class*="text-[#F3F4F6]"] {
-  color: #183629 !important;
-}
-
-[class*="text-[#9CA3AF]"] {
-  color: #64786D !important;
-}
-
-[class*="text-[#22C55E]"],
-[class*="text-[#10B981]"] {
-  color: #087C50 !important;
-}
-
-/* Borders */
-[class*="border-[#1F2E26]"],
-[class*="border-[#2C4337]"] {
-  border-color: #DCE7E0 !important;
-}
-
-/* Main green buttons */
-[class*="bg-[#10B981]"],
-[class*="bg-[#22C55E]"] {
-  background-color: #087C50 !important;
-  color: #FFFFFF !important;
-}
-
-/* Form fields */
-input,
-select,
-textarea {
-  background-color: #FFFFFF !important;
-  color: #183629 !important;
-  border-color: #C8D9CE !important;
-}
-
-input::placeholder,
-textarea::placeholder {
-  color: #829188 !important;
-}
-
-/* Cards */
-.ems-card,
-.ems-card-elevated {
-  background-color: #FFFFFF !important;
-  border: 1px solid #DCE7E0 !important;
-  border-radius: 12px;
-}
-
-/* Navbar */
-header {
-  background-color: #FFFFFF !important;
-  border-color: #DCE7E0 !important;
-}
-
-/* Footer */
-footer {
-  background-color: #EAF1ED !important;
-  border-color: #DCE7E0 !important;
-}
-
-/* Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #F4F7F5;
+  background: var(--background-alt);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #B8CFC0;
+  background: #28533F;
   border-radius: 20px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #087C50;
+  background: var(--primary);
+}
+
+/* =================================
+   CARDS & PANELS
+================================= */
+
+.ems-card,
+.ems-card-elevated {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 14px;
+  color: var(--foreground);
+  transition: border-color 0.2s ease,
+              transform 0.2s ease;
+}
+
+.ems-card:hover,
+.ems-card-elevated:hover {
+  border-color: var(--border-hover) !important;
+}
+
+/* =================================
+   NAVIGATION
+================================= */
+
+header {
+  background: rgba(9, 13, 11, 0.95);
+  border-color: var(--border);
+}
+
+/* =================================
+   BUTTONS
+================================= */
+
+button {
+  transition: all 0.2s ease;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =================================
+   FORMS
+================================= */
+
+input,
+select,
+textarea {
+  background-color: var(--surface) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 8px;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--dim);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.15);
+}
+
+/* =================================
+   LINKS
+================================= */
+
+a {
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: var(--primary-light);
+}
+
+/* =================================
+   STATUS COLORS
+================================= */
+
+.status-success {
+  color: var(--success);
+  background: rgba(34, 197, 94, 0.12);
+}
+
+.status-warning {
+  color: var(--warning);
+  background: rgba(251, 191, 36, 0.12);
+}
+
+.status-danger {
+  color: var(--danger);
+  background: rgba(248, 113, 113, 0.12);
+}
+
+.status-info {
+  color: var(--info);
+  background: rgba(96, 165, 250, 0.12);
+}
+
+/* =================================
+   TABLES
+================================= */
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th {
+  background: var(--surface-elevated);
+  color: var(--primary-light);
+}
+
+td,
+th {
+  border-color: var(--border);
+}
+
+tr:hover {
+  background: rgba(16, 185, 129, 0.04);
+}
+
+/* =================================
+   FOOTER
+================================= */
+
+footer {
+  background: var(--background-alt);
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+/* =================================
+   FOCUS ACCESSIBILITY
+================================= */
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
 }
