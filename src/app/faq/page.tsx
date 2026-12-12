@@ -27,10 +27,7 @@ const FAQS = [
     q: "When can I see the results?",
     a: "Live tallies are shown on the Results page while an election is active.",
   },
-  {
-    q: "I forgot my password. What should I do?",
-    a: "Use the Forgot password link on the login page to reset it.",
-  },
+  
 ];
 
 export default function FaqPage() {
