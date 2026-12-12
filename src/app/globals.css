@@ -1,27 +1,27 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --bg-obsidian: #090D0B;
-  --bg-obsidian-alt: #0E1411;
-  --bg-surface: #111814;
-  --bg-surface-elevated: #161F1A;
-  --border-subtle: #1F2E26;
-  --border-strong: #2C4337;
+  --bg-obsidian: #F4F7F5;
+  --bg-obsidian-alt: #EAF1ED;
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: #F8FBF9;
+  --border-subtle: #DCE7E0;
+  --border-strong: #B8CFC0;
 
-  --accent-emerald: #10B981;
-  --accent-emerald-bright: #22C55E;
-  --accent-emerald-deep: #052E16;
+  --accent-emerald: #087C50;
+  --accent-emerald-bright: #0A9662;
+  --accent-emerald-deep: #E2F3E9;
 
-  --text-primary: #F3F4F6;
-  --text-muted: #9CA3AF;
-  --text-dim: #6B7280;
+  --text-primary: #183629;
+  --text-muted: #64786D;
+  --text-dim: #829188;
 
-  --status-danger: #EF4444;
-  --status-danger-bg: rgba(239, 68, 68, 0.15);
-  --status-warning: #F59E0B;
-  --status-warning-bg: rgba(245, 158, 11, 0.15);
+  --status-danger: #DC2626;
+  --status-danger-bg: #FEECEC;
+  --status-warning: #B7791F;
+  --status-warning-bg: #FFF5DD;
 }
 
 @theme inline {
@@ -47,8 +47,8 @@
 
 html,
 body {
-  background: var(--bg-obsidian) !important;
-  color: var(--text-primary) !important;
+  background: #F4F7F5 !important;
+  color: #183629 !important;
   font-family: var(--font-sans);
   scroll-behavior: smooth;
 }
@@ -58,48 +58,48 @@ body {
 }
 
 ::selection {
-  background: #064E3B;
-  color: #F3F4F6;
+  background: #BCE8D0;
+  color: #183629;
 }
 
-/* Dark Tailwind backgrounds */
+/* Replace existing dark Tailwind backgrounds */
 [class*="bg-[#090D0B]"] {
-  background-color: var(--bg-obsidian) !important;
+  background-color: #F4F7F5 !important;
 }
 
 [class*="bg-[#111814]"],
 [class*="bg-[#161F1A]"] {
-  background-color: var(--bg-surface) !important;
+  background-color: #FFFFFF !important;
 }
 
 [class*="bg-[#052E16]"] {
-  background-color: var(--accent-emerald-deep) !important;
+  background-color: #E2F3E9 !important;
 }
 
 /* Text colours */
 [class*="text-[#F3F4F6]"] {
-  color: var(--text-primary) !important;
+  color: #183629 !important;
 }
 
 [class*="text-[#9CA3AF]"] {
-  color: var(--text-muted) !important;
+  color: #64786D !important;
 }
 
 [class*="text-[#22C55E]"],
 [class*="text-[#10B981]"] {
-  color: var(--accent-emerald) !important;
+  color: #087C50 !important;
 }
 
 /* Borders */
 [class*="border-[#1F2E26]"],
 [class*="border-[#2C4337]"] {
-  border-color: var(--border-subtle) !important;
+  border-color: #DCE7E0 !important;
 }
 
 /* Main green buttons */
 [class*="bg-[#10B981]"],
 [class*="bg-[#22C55E]"] {
-  background-color: var(--accent-emerald) !important;
+  background-color: #087C50 !important;
   color: #FFFFFF !important;
 }
 
@@ -107,34 +107,34 @@ body {
 input,
 select,
 textarea {
-  background-color: var(--bg-surface) !important;
-  color: var(--text-primary) !important;
-  border-color: var(--border-strong) !important;
+  background-color: #FFFFFF !important;
+  color: #183629 !important;
+  border-color: #C8D9CE !important;
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: var(--text-dim) !important;
+  color: #829188 !important;
 }
 
 /* Cards */
 .ems-card,
 .ems-card-elevated {
-  background-color: var(--bg-surface) !important;
-  border: 1px solid var(--border-subtle) !important;
+  background-color: #FFFFFF !important;
+  border: 1px solid #DCE7E0 !important;
   border-radius: 12px;
 }
 
 /* Navbar */
 header {
-  background-color: var(--bg-surface) !important;
-  border-color: var(--border-subtle) !important;
+  background-color: #FFFFFF !important;
+  border-color: #DCE7E0 !important;
 }
 
 /* Footer */
 footer {
-  background-color: var(--bg-obsidian-alt) !important;
-  border-color: var(--border-subtle) !important;
+  background-color: #EAF1ED !important;
+  border-color: #DCE7E0 !important;
 }
 
 /* Scrollbar */
@@ -143,14 +143,14 @@ footer {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-obsidian);
+  background: #F4F7F5;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
+  background: #B8CFC0;
   border-radius: 20px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-emerald);
+  background: #087C50;
 }
