@@ -320,3 +320,54 @@ a {
   outline: 2px solid var(--primary);
   outline-offset: 3px;
 }
+
+/* ===== FIX TEXT VISIBILITY ===== */
+
+/* Main hero heading */
+.ems-card h1 {
+  color: #123D2B !important;
+}
+
+/* Headings inside light cards */
+.ems-card h2,
+.ems-card h3 {
+  color: #123D2B !important;
+}
+
+/* Paragraphs and descriptions */
+.ems-card p {
+  color: #52665B !important;
+}
+
+/* All text inside light cards */
+.ems-card {
+  color: #183629 !important;
+}
+
+/* Statistics and labels */
+.ems-card label,
+.ems-card small {
+  color: #52665B !important;
+}
+
+/* Make important numbers visible */
+.ems-card strong {
+  color: #087C50 !important;
+}
+
+/* Preserve green badges */
+.ems-card .rounded-full {
+  color: #087C50;
+}
+
+/* Improve card readability */
+.ems-card,
+.ems-card-elevated {
+  background: #F5FCF7 !important;
+  border: 1px solid #BFE5CE !important;
+}
+
+/* Keep main page text readable */
+main {
+  color: #F3F4F6;
+}
