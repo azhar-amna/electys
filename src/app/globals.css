@@ -367,6 +367,113 @@ a {
   border: 1px solid #BFE5CE !important;
 }
 
+/* ===== ELECTYS DARK GREEN THEME ===== */
+
+html,
+body {
+  background-color: #071A13 !important;
+  color: #F0FDF4 !important;
+
+  background-image:
+    radial-gradient(
+      circle at 10% 10%,
+      rgba(16, 185, 129, 0.13),
+      transparent 35%
+    ),
+    radial-gradient(
+      circle at 90% 70%,
+      rgba(96, 165, 250, 0.08),
+      transparent 35%
+    ) !important;
+
+  background-attachment: fixed;
+}
+
+/* Main cards */
+.ems-card,
+.ems-card-elevated {
+  background: linear-gradient(
+    145deg,
+    #142D22,
+    #0D2119
+  ) !important;
+
+  color: #F0FDF4 !important;
+  border: 1px solid #28533F !important;
+  border-radius: 14px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+/* Hero heading */
+.ems-card h1,
+.ems-card h2,
+.ems-card h3 {
+  color: #F0FDF4 !important;
+}
+
+/* Hero descriptions */
+.ems-card p {
+  color: #B7CFC1 !important;
+}
+
+/* Hero verification badge */
+.ems-card span {
+  text-shadow: none;
+}
+
+/* Navbar */
+header {
+  background: rgba(16, 41, 31, 0.96) !important;
+  border: 1px solid #28533F !important;
+  color: #F0FDF4 !important;
+}
+
+/* Navbar brand and links */
+header a {
+  color: #F0FDF4 !important;
+}
+
+header a:hover {
+  color: #34D399 !important;
+}
+
+/* Buttons */
+button,
+a[class*="bg-[#10B981]"] {
+  transition: all 0.25s ease;
+}
+
+/* Form fields and tabs */
+input,
+select,
+textarea {
+  background: #10291F !important;
+  color: #F0FDF4 !important;
+  border: 1px solid #28533F !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #9BB5A5 !important;
+}
+
+/* Result panels */
+.ems-card [class*="text-[#F3F4F6]"] {
+  color: #F0FDF4 !important;
+}
+
+.ems-card [class*="text-[#9CA3AF]"] {
+  color: #B7CFC1 !important;
+}
+
+/* Footer */
+footer {
+  background: #0B2118 !important;
+  color: #B7CFC1 !important;
+  border-color: #28533F !important;
+}
+
+
 /* Keep main page text readable */
 main {
   color: #F3F4F6;
