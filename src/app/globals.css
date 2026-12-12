@@ -1,29 +1,6 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: light;
-
-  --bg-obsidian: #F4F7F5;
-  --bg-obsidian-alt: #EAF1ED;
-  --bg-surface: #FFFFFF;
-  --bg-surface-elevated: #F8FBF9;
-  --border-subtle: #DCE7E0;
-  --border-strong: #B8CFC0;
-
-  --accent-emerald: #087C50;
-  --accent-emerald-bright: #0A9662;
-  --accent-emerald-deep: #E2F3E9;
-
-  --text-primary: #183629;
-  --text-muted: #64786D;
-  --text-dim: #829188;
-
-  --status-danger: #DC2626;
-  --status-danger-bg: #FEECEC;
-  --status-warning: #B7791F;
-  --status-warning-bg: #FFF5DD;
-}
-.dark {
   color-scheme: dark;
 
   --bg-obsidian: #090D0B;
@@ -81,48 +58,48 @@ body {
 }
 
 ::selection {
-  background: #BCE8D0;
-  color: #183629;
+  background: #064E3B;
+  color: #F3F4F6;
 }
 
-/* Replace existing dark Tailwind backgrounds */
+/* Dark Tailwind backgrounds */
 [class*="bg-[#090D0B]"] {
-  background-color: #F4F7F5 !important;
+  background-color: var(--bg-obsidian) !important;
 }
 
 [class*="bg-[#111814]"],
 [class*="bg-[#161F1A]"] {
-  background-color: #FFFFFF !important;
+  background-color: var(--bg-surface) !important;
 }
 
 [class*="bg-[#052E16]"] {
-  background-color: #E2F3E9 !important;
+  background-color: var(--accent-emerald-deep) !important;
 }
 
 /* Text colours */
 [class*="text-[#F3F4F6]"] {
-  color: #183629 !important;
+  color: var(--text-primary) !important;
 }
 
 [class*="text-[#9CA3AF]"] {
-  color: #64786D !important;
+  color: var(--text-muted) !important;
 }
 
 [class*="text-[#22C55E]"],
 [class*="text-[#10B981]"] {
-  color: #087C50 !important;
+  color: var(--accent-emerald) !important;
 }
 
 /* Borders */
 [class*="border-[#1F2E26]"],
 [class*="border-[#2C4337]"] {
-  border-color: #DCE7E0 !important;
+  border-color: var(--border-subtle) !important;
 }
 
 /* Main green buttons */
 [class*="bg-[#10B981]"],
 [class*="bg-[#22C55E]"] {
-  background-color: #087C50 !important;
+  background-color: var(--accent-emerald) !important;
   color: #FFFFFF !important;
 }
 
@@ -130,14 +107,14 @@ body {
 input,
 select,
 textarea {
-  background-color: #FFFFFF !important;
-  color: #183629 !important;
-  border-color: #C8D9CE !important;
+  background-color: var(--bg-surface) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-strong) !important;
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: #829188 !important;
+  color: var(--text-dim) !important;
 }
 
 /* Cards */
@@ -150,14 +127,14 @@ textarea::placeholder {
 
 /* Navbar */
 header {
-  background-color: #FFFFFF !important;
-  border-color: #DCE7E0 !important;
+  background-color: var(--bg-surface) !important;
+  border-color: var(--border-subtle) !important;
 }
 
 /* Footer */
 footer {
-  background-color: #EAF1ED !important;
-  border-color: #DCE7E0 !important;
+  background-color: var(--bg-obsidian-alt) !important;
+  border-color: var(--border-subtle) !important;
 }
 
 /* Scrollbar */
@@ -166,14 +143,14 @@ footer {
 }
 
 ::-webkit-scrollbar-track {
-  background: #F4F7F5;
+  background: var(--bg-obsidian);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #B8CFC0;
+  background: var(--border-strong);
   border-radius: 20px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #087C50;
+  background: var(--accent-emerald);
 }
