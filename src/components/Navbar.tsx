@@ -82,7 +82,16 @@ export default function Navbar() {
         </Link>
 
         <span className="h-4 w-px bg-[#1F2E26]" aria-hidden="true" />
-
+<Link
+  href="/contact"
+  className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+    pathname === "/contact"
+      ? "bg-[#161F1A] text-[#22C55E]"
+      : "text-[#9CA3AF] hover:text-[#22C55E]"
+  }`}
+>
+  Contact Us
+</Link>
         {isAuthLoading ? (
           <div
             aria-label="Loading session"
