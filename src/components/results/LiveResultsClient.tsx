@@ -37,6 +37,16 @@ interface RankedCandidate {
   percentage: number;
   rank: number;
 }
+interface RegionalLeaderSummary {
+  region: Region;
+  leaders: {
+    candidate: CandidateWithRelations;
+    votes: number;
+  }[];
+  totalVotes: number;
+  percentage: number;
+  stationCount: number;
+}
 
 function getStatusPillClass(status: ElectionStatus): string {
   if (status === "ACTIVE") return "ems-badge-emerald";
@@ -257,6 +267,77 @@ export default function LiveResultsClient({
       selectedRegionId,
       selectedStationId,
     ]);
+  // Regional Leaders
+const regionalLeaders = useMemo(() => {
+  return regions.map((region) => {
+    // Find all polling stations belonging to this region
+    const regionStations = stations.filter(
+      (station) => station.region_id === region.region_id
+    );
+
+    const stationIds = new Set(
+      regionStations.map((station) => station.station_id)
+    );
+
+    // Find candidates contesting in this region
+    const regionCandidates = candidates.filter(
+      (candidate) => candidate.region_id === region.region_id
+    );
+
+    const candidateIds = new Set(
+      regionCandidates.map((candidate) => candidate.candidate_id)
+    );
+
+    const votesMap = new Map<number, number>();
+
+    // Add votes recorded at stations in this region
+    for (const result of results) {
+      if (
+        !stationIds.has(result.station_id) ||
+        !candidateIds.has(result.candidate_id)
+      ) {
+        continue;
+      }
+
+      votesMap.set(
+        result.candidate_id,
+        (votesMap.get(result.candidate_id) ?? 0) +
+          (Number(result.total_votes) || 0)
+      );
+    }
+
+    const rankedCandidates = regionCandidates
+      .map((candidate) => ({
+        candidate,
+        votes: votesMap.get(candidate.candidate_id) ?? 0,
+      }))
+      .sort((a, b) => {
+        if (b.votes !== a.votes) return b.votes - a.votes;
+        return a.candidate.name.localeCompare(b.candidate.name);
+      });
+
+    const totalVotes = rankedCandidates.reduce(
+      (sum, item) => sum + item.votes,
+      0
+    );
+
+    const topVotes = rankedCandidates[0]?.votes ?? 0;
+
+    const leaders =
+      topVotes > 0
+        ? rankedCandidates.filter((item) => item.votes === topVotes)
+        : [];
+
+    return {
+      region,
+      leaders,
+      totalVotes,
+      percentage:
+        totalVotes > 0 ? (topVotes / totalVotes) * 100 : 0,
+      stationCount: regionStations.length,
+    };
+  });
+}, [regions, stations, candidates, results]);
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 py-8 sm:px-6">
@@ -405,6 +486,104 @@ export default function LiveResultsClient({
 <p className="text-xs leading-relaxed text-[#9CA3AF]">
   Displayed results are subject to verification and official certification.
 </p>
+          {/* Regional Leaders */}
+<section className="ems-card p-5">
+  <div className="mb-4">
+    <h2 className="text-lg font-semibold text-white">
+      Regional Leaders
+    </h2>
+
+    <p className="mt-1 text-xs text-[#9CA3AF]">
+      Leading candidates across all election regions.
+      Select a region to view its detailed results.
+    </p>
+  </div>
+
+  <div className="grid gap-3 sm:grid-cols-2">
+    {regionalLeaders.map((item) => {
+      const isSelected =
+        selectedRegionId === String(item.region.region_id);
+
+      return (
+        <button
+          key={item.region.region_id}
+          type="button"
+          onClick={() => {
+            setSelectedRegionId(String(item.region.region_id));
+            setSelectedStationId("ALL");
+          }}
+          aria-pressed={isSelected}
+          className={`rounded-xl border p-4 text-left transition-colors ${
+            isSelected
+              ? "border-[#10B981] bg-[#052E16]/40"
+              : "border-[#1F2E26] bg-[#111814] hover:border-[#10B981]/50"
+          }`}
+        >
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <h3 className="font-semibold text-white">
+                {item.region.region_name}
+              </h3>
+
+              <p className="mt-1 text-xs text-[#9CA3AF]">
+                {item.region.location ?? "Location not set"}
+                {item.region.type
+                  ? ` · ${item.region.type}`
+                  : ""}
+              </p>
+            </div>
+
+            <span className="rounded-full bg-[#10B981]/15 px-2 py-1 text-xs text-[#22C55E]">
+              {item.stationCount} stations
+            </span>
+          </div>
+
+          <div className="mt-4 border-t border-[#1F2E26] pt-3">
+            {item.leaders.length > 0 ? (
+              <>
+                <p className="text-xs text-[#9CA3AF]">
+                  {item.leaders.length > 1
+                    ? "Tied for Lead"
+                    : "Currently Leading"}
+                </p>
+
+                {item.leaders.map((leader) => (
+                  <div
+                    key={leader.candidate.candidate_id}
+                    className="mt-2"
+                  >
+                    <p className="font-semibold text-[#F3F4F6]">
+                      {leader.candidate.name}
+                    </p>
+
+                    <p className="text-xs text-[#10B981]">
+                      {leader.candidate.political_party?.party_name ??
+                        "Independent"}
+                    </p>
+                  </div>
+                ))}
+
+                <div className="mt-3 flex items-center justify-between">
+                  <span className="font-mono text-sm text-white">
+                    {item.leaders[0].votes.toLocaleString()} votes
+                  </span>
+
+                  <span className="font-mono text-sm font-semibold text-[#22C55E]">
+                    {item.percentage.toFixed(1)}%
+                  </span>
+                </div>
+              </>
+            ) : (
+              <p className="text-xs text-[#9CA3AF]">
+                No votes recorded yet.
+              </p>
+            )}
+          </div>
+        </button>
+      );
+    })}
+  </div>
+</section>
 
 {/* Leading Candidate Highlight */}
 {leaderboard.length > 0 && leaderboard[0].votes > 0 && (
