@@ -30,6 +30,26 @@
   --danger: #F87171;
   --info: #60A5FA;
 }
+html[data-theme="light"] {
+  color-scheme: light;
+
+  --background: #F4FAF6;
+  --background-alt: #E8F5ED;
+  --surface: #FFFFFF;
+  --surface-elevated: #F0FAF5;
+
+  --primary: #087C50;
+  --primary-hover: #059669;
+  --primary-light: #087C50;
+  --primary-dark: #064E3B;
+
+  --foreground: #183629;
+  --muted: #52665B;
+  --dim: #6B7280;
+
+  --border: #BFE5CE;
+  --border-hover: #86D6AE;
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -92,7 +112,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #28533F;
+  background: var(--border-hover);
   border-radius: 20px;
 }
 
@@ -124,10 +144,10 @@ body {
 ================================= */
 
 header {
-  background: rgba(9, 13, 11, 0.95);
-  border-color: var(--border);
+  background: var(--background-alt) !important;
+  border-color: var(--border) !important;
+  color: var(--foreground) !important;
 }
-
 /* =================================
    BUTTONS
 ================================= */
@@ -239,310 +259,51 @@ footer {
 /* =================================
    FOCUS ACCESSIBILITY
 ================================= */
-
-/* ===== Soft Colourful Electys Background ===== */
-
-html,
-body {
-  background-image:
-    radial-gradient(
-      circle at 10% 10%,
-      rgba(16, 185, 129, 0.12),
-      transparent 35%
-    ),
-    radial-gradient(
-      circle at 90% 20%,
-      rgba(96, 165, 250, 0.10),
-      transparent 35%
-    ),
-    radial-gradient(
-      circle at 50% 100%,
-      rgba(167, 139, 250, 0.10),
-      transparent 40%
-    ) !important;
-
-  background-attachment: fixed;
-}
-
-/* Softer colourful cards */
-
-.ems-card,
-.ems-card-elevated {
-  background: linear-gradient(
-    135deg,
-    #FFFFFF,
-    #F0FAF5
-  ) !important;
-
-  border: 1px solid #D5EDE0 !important;
-  box-shadow: 0 4px 15px rgba(16, 80, 50, 0.06);
-}
-
-/* Card hover */
-
-.ems-card:hover,
-.ems-card-elevated:hover {
-  border-color: #86D6AE !important;
-  box-shadow: 0 8px 22px rgba(16, 185, 129, 0.12);
-}
-
-/* Navbar */
-
-header {
-  background: linear-gradient(
-    90deg,
-    #FFFFFF,
-    #F0FAF5
-  ) !important;
-}
-
-/* Footer */
-
-footer {
-  background: linear-gradient(
-    135deg,
-    #E8F5ED,
-    #EDF4FA
-  ) !important;
-}
-
-/* Smooth transitions */
-
-.ems-card,
-.ems-card-elevated,
-button,
-a {
-  transition: all 0.25s ease;
-}
-
-
+/* ===== THEME-AWARE GLOBAL STYLING ===== */
 :focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 3px;
 }
 
-/* ===== FIX TEXT VISIBILITY ===== */
-
-/* Main hero heading */
-.ems-card h1 {
-  color: #123D2B !important;
-}
-
-/* Headings inside light cards */
-.ems-card h2,
-.ems-card h3 {
-  color: #123D2B !important;
-}
-
-/* Paragraphs and descriptions */
-.ems-card p {
-  color: #52665B !important;
-}
-
-/* All text inside light cards */
-.ems-card {
-  color: #183629 !important;
-}
-
-/* Statistics and labels */
-.ems-card label,
-.ems-card small {
-  color: #52665B !important;
-}
-
-/* Make important numbers visible */
-.ems-card strong {
-  color: #087C50 !important;
-}
-
-/* Preserve green badges */
-.ems-card .rounded-full {
-  color: #087C50;
-}
-
-/* Improve card readability */
-.ems-card,
-.ems-card-elevated {
-  background: #F5FCF7 !important;
-  border: 1px solid #BFE5CE !important;
-}
-
-/* ===== ELECTYS DARK GREEN THEME ===== */
-
-html,
-body {
-  background-color: #071A13 !important;
-  color: #F0FDF4 !important;
-
-  background-image:
-    radial-gradient(
-      circle at 10% 10%,
-      rgba(16, 185, 129, 0.13),
-      transparent 35%
-    ),
-    radial-gradient(
-      circle at 90% 70%,
-      rgba(96, 165, 250, 0.08),
-      transparent 35%
-    ) !important;
-
-  background-attachment: fixed;
-}
-
-/* Main cards */
-.ems-card,
-.ems-card-elevated {
-  background: linear-gradient(
-    145deg,
-    #142D22,
-    #0D2119
-  ) !important;
-
-  color: #F0FDF4 !important;
-  border: 1px solid #28533F !important;
-  border-radius: 14px;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
-}
-
-/* Hero heading */
-.ems-card h1,
-.ems-card h2,
-.ems-card h3 {
-  color: #F0FDF4 !important;
-}
-
-/* Hero descriptions */
-.ems-card p {
-  color: #B7CFC1 !important;
-}
-
-/* Hero verification badge */
-.ems-card span {
-  text-shadow: none;
-}
-
-/* Navbar */
-header {
-  background: rgba(16, 41, 31, 0.96) !important;
-  border: 1px solid #28533F !important;
-  color: #F0FDF4 !important;
-}
-
-/* Navbar brand and links */
-header a {
-  color: #F0FDF4 !important;
-}
-
-header a:hover {
-  color: #34D399 !important;
-}
-
-/* Buttons */
-button,
-a[class*="bg-[#10B981]"] {
-  transition: all 0.25s ease;
-}
-
-/* Form fields and tabs */
-input,
-select,
-textarea {
-  background: #10291F !important;
-  color: #F0FDF4 !important;
-  border: 1px solid #28533F !important;
-}
-
-input::placeholder,
-textarea::placeholder {
-  color: #9BB5A5 !important;
-}
-
-/* Result panels */
-.ems-card [class*="text-[#F3F4F6]"] {
-  color: #F0FDF4 !important;
-}
-
-.ems-card [class*="text-[#9CA3AF]"] {
-  color: #B7CFC1 !important;
-}
-
-/* Footer */
-footer {
-  background: #0B2118 !important;
-  color: #B7CFC1 !important;
-  border-color: #28533F !important;
-}
-/* =====================================
-   ELECTYS - GLOBAL THEME OVERRIDES
-   Updated: Black & Forest Green
-===================================== */
-
 html,
 body {
   min-height: 100%;
-  background-color: #071A13 !important;
-
-  background-image:
-    radial-gradient(
-      ellipse at 5% 5%,
-      rgba(16, 185, 129, 0.20),
-      transparent 38%
-    ),
-    radial-gradient(
-      ellipse at 95% 35%,
-      rgba(20, 184, 166, 0.12),
-      transparent 35%
-    ),
-    radial-gradient(
-      ellipse at 50% 100%,
-      rgba(59, 130, 246, 0.10),
-      transparent 40%
-    ) !important;
-
-  background-attachment: fixed;
+  background: var(--background) !important;
+  color: var(--foreground) !important;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* Shared dark cards */
 .ems-card,
 .ems-card-elevated {
-  background: linear-gradient(
-    145deg,
-    #163629,
-    #10291F
-  ) !important;
-
-  color: #F0FDF4 !important;
-  border: 1px solid #28533F !important;
+  background: var(--surface) !important;
+  color: var(--foreground) !important;
+  border-color: var(--border) !important;
 }
 
-/* Navbar */
 header {
-  background: rgba(10, 35, 25, 0.94) !important;
-  color: #F0FDF4 !important;
+  background: var(--background-alt) !important;
+  color: var(--foreground) !important;
+  border-color: var(--border) !important;
 }
 
-/* Text visibility */
-h1, h2, h3, h4 {
-  color: #F0FDF4;
+header a {
+  color: var(--foreground) !important;
 }
 
-/* Form fields */
+footer {
+  background: var(--background-alt) !important;
+  color: var(--muted) !important;
+}
+
 input,
 select,
 textarea {
-  background: #10291F !important;
-  color: #F0FDF4 !important;
-  border-color: #28533F !important;
-}
-
-/* Footer */
-footer {
-  background: rgba(10, 35, 25, 0.95) !important;
-  color: #B7CFC1 !important;
+  background: var(--surface) !important;
+  color: var(--foreground) !important;
+  border-color: var(--border) !important;
 }
 
 
-/* Keep main page text readable */
-main {
-  color: #F3F4F6;
-}
+
+
+
