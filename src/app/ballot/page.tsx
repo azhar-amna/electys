@@ -56,21 +56,21 @@ async function BallotContent({ searchParams }: BallotPageProps) {
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-12 sm:px-6">
         <div
           role="alert"
-          className="rounded-xl border border-[#EF4444]/40 bg-[#2A0D10] p-6"
+          className="rounded-xl border border-[var(--danger)]/40 bg-[var(--surface-elevated)] p-6"
         >
           <div className="flex items-start gap-3">
             <AlertCircle
-              className="mt-0.5 h-5 w-5 shrink-0 text-[#EF4444]"
+              className="mt-0.5 h-5 w-5 shrink-0 text-[var(--danger)]"
               aria-hidden="true"
             />
             <div className="space-y-2">
-              <h1 className="text-lg font-semibold text-[#F3F4F6]">
+              <h1 className="text-lg font-semibold text-[var(--foreground)]">
                 Unable to Open Voting Booth
               </h1>
-              <p className="text-sm text-[#EF4444]">{errMsg}</p>
+              <p className="text-sm text-[var(--danger)]">{errMsg}</p>
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-1.5 pt-2 text-sm font-medium text-[#10B981] hover:text-[#22C55E]"
+                className="inline-flex items-center gap-1.5 pt-2 text-sm font-medium text-[var(--primary)] hover:text-[var(--primary-hover)]"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 <span>Back to Voter Dashboard</span>
@@ -103,8 +103,9 @@ async function BallotContent({ searchParams }: BallotPageProps) {
           <div
             className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border ${
               isRejected
-                ? "border-[#EF4444]/45 bg-[#2A0D10] text-[#EF4444]"
-                : "border-[#F59E0B]/45 bg-[#291C06] text-[#F59E0B]"
+                  ? "border-[var(--danger)]/45 bg-[var(--surface-elevated)] text-[var(--danger)]"
+    : "border-[var(--warning)]/45 bg-[var(--surface-elevated)] text-[var(--warning)]"
+
             }`}
           >
             {isRejected ? (
@@ -114,11 +115,11 @@ async function BallotContent({ searchParams }: BallotPageProps) {
             )}
           </div>
 
-          <h1 className="mt-4 text-xl font-semibold text-[#F3F4F6]">
+          <h1className="mt-4 text-xl font-semibold text-[var(--foreground)]">
             Voting Ballot Locked
           </h1>
 
-          <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[#9CA3AF]">
+          <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[var(--muted)]">
             {isRejected
               ? "Your registration was rejected. Update and resubmit your profile from your dashboard."
               : isIncomplete
@@ -135,14 +136,14 @@ async function BallotContent({ searchParams }: BallotPageProps) {
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#10B981] px-4 py-2 text-xs font-semibold text-[#090D0B] hover:bg-[#22C55E]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--primary-hover)]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Dashboard</span>
             </Link>
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#1F2E26] bg-[#161F1A] px-4 py-2 text-xs font-medium text-[#F3F4F6] hover:border-[#10B981]/50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] px-4 py-2 text-xs font-medium text-[var(--foreground)] hover:border-[var(--primary)]/50"
             >
               <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Live Results</span>
@@ -161,29 +162,29 @@ async function BallotContent({ searchParams }: BallotPageProps) {
           aria-label="No Active Election"
           className="ems-card p-8 text-center sm:p-10"
         >
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#1F2E26] bg-[#161F1A] text-[#10B981]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--primary)]">
             <Clock className="h-6 w-6" aria-hidden="true" />
           </div>
 
-          <h1 className="mt-4 text-xl font-semibold text-[#F3F4F6]">
+          <h1className="mt-4 text-xl font-semibold text-[var(--foreground)]">
             No Active Elections
           </h1>
 
-          <p className="mx-auto mt-2 max-w-md text-xs text-[#9CA3AF]">
+          <p className="mx-auto mt-2 max-w-md text-xs text-[var(--muted)]">
             There are no open elections right now.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#10B981] px-4 py-2 text-xs font-semibold text-[#090D0B] hover:bg-[#22C55E]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--primary-hover)]"
             >
               <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Live Results</span>
             </Link>
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#1F2E26] bg-[#161F1A] px-4 py-2 text-xs font-medium text-[#F3F4F6] hover:border-[#10B981]/50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] px-4 py-2 text-xs font-medium text-[var(--foreground)] hover:border-[var(--primary)]/50"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Dashboard</span>
@@ -238,7 +239,7 @@ async function BallotContent({ searchParams }: BallotPageProps) {
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-12 sm:px-6">
         <div
           role="alert"
-          className="rounded-xl border border-[#EF4444]/40 bg-[#2A0D10] p-6 text-sm text-[#EF4444]"
+          className="rounded-xl border border-[var(--danger)]/40 bg-[var(--surface-elevated)] p-6 text-sm text-[var(--danger)]"
         >
           {errMsg}
         </div>
@@ -264,14 +265,14 @@ function BallotSkeleton() {
       aria-label="Loading voting ballot"
       className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 py-8 sm:px-6"
     >
-      <div className="h-12 animate-pulse rounded-lg border border-[#1F2E26] bg-[#111814]" />
+      <div className="h-12 animate-pulse rounded-lg border border-[var(--border)] bg-[var(--surface)]" />
       <div className="ems-card p-5">
-        <div className="h-5 w-40 animate-pulse rounded bg-[#161F1A]" />
+        <div className="h-5 w-40 animate-pulse rounded bg-[var(--surface-elevated)]" />
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3].map((n) => (
             <div
               key={n}
-              className="h-24 animate-pulse rounded-lg border border-[#1F2E26] bg-[#090D0B]"
+              className="h-24 animate-pulse rounded-lg border border-[var(--border)] bg-[var(--background)]"
             />
           ))}
         </div>
