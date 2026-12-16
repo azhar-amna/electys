@@ -78,7 +78,7 @@ function LoginForm() {
 
   return (
     <div className="ems-card p-6">
-      <h1 className="text-xl font-semibold tracking-tight text-[#F3F4F6]">
+      <h1 className="text-xl font-semibold tracking-tight text-[var(--foreground)]">
         Sign in
       </h1>
 
@@ -86,7 +86,7 @@ function LoginForm() {
         {errorMessage && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-lg border border-[#EF4444]/40 bg-[#2A0D10] p-3 text-xs text-[#EF4444]"
+            className="flex items-start gap-2 rounded-lg border border-[var(--danger)]/40 bg-[var(--surface-elevated)] p-3 text-xs text-[var(--danger)]"
           >
             <AlertCircle
               className="mt-0.5 h-4 w-4 shrink-0"
@@ -99,7 +99,7 @@ function LoginForm() {
         <div className="space-y-1.5">
           <label
             htmlFor="login-email"
-            className="block text-xs font-medium text-[#9CA3AF]"
+            className="block text-xs font-medium text-[var(--muted)]"
           >
             Email
           </label>
@@ -112,14 +112,14 @@ function LoginForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="name@example.com"
-            className="w-full rounded-lg border border-[#1F2E26] bg-[#090D0B] px-3 py-2 text-sm text-[#F3F4F6] placeholder-[#6B7280] focus:border-[#10B981] focus:outline-none"
+            className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] placeholder-[var(--dim)] focus:border-[var(--primary)] focus:outline-none"
           />
         </div>
 
         <div className="space-y-1.5">
           <label
             htmlFor="login-password"
-            className="block text-xs font-medium text-[#9CA3AF]"
+            className="block text-xs font-medium text-[var(--muted)]"
           >
             Password
           </label>
@@ -133,13 +133,13 @@ function LoginForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Password"
-              className="w-full rounded-lg border border-[#1F2E26] bg-[#090D0B] py-2 pr-10 pl-3 text-sm text-[#F3F4F6] placeholder-[#6B7280] focus:border-[#10B981] focus:outline-none"
+              className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2 pr-10 pl-3 text-sm text-[var(--foreground)] placeholder-[var(--dim)] focus:border-[var(--primary)] focus:outline-none"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-[#6B7280] hover:text-[#F3F4F6]"
+              className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-[var(--muted)] hover:text-[var(--foreground)]"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -153,7 +153,7 @@ function LoginForm() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#10B981] px-4 py-2 text-sm font-semibold text-[#090D0B] transition-colors hover:bg-[#22C55E] disabled:opacity-60"
+          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--primary-hover)] disabled:opacity-60"
         >
           {isSubmitting && (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -162,9 +162,9 @@ function LoginForm() {
         </button>
       </form>
 
-      <p className="mt-5 text-center text-xs text-[#9CA3AF]">
+      <p className="mt-5 text-center text-xs text-[var(--muted)]">
         No account?{" "}
-        <Link href="/register" className="text-[#10B981] hover:text-[#22C55E]">
+        <Link href="/register" className="text-[var(--primary)] hover:text-[var(--primary-hover)]">
           Register
         </Link>
       </p>
@@ -175,10 +175,10 @@ function LoginForm() {
 function LoginSkeleton() {
   return (
     <div className="ems-card space-y-4 p-6">
-      <div className="h-6 w-24 animate-pulse rounded bg-[#161F1A]" />
-      <div className="h-9 w-full animate-pulse rounded-lg bg-[#161F1A]" />
-      <div className="h-9 w-full animate-pulse rounded-lg bg-[#161F1A]" />
-      <div className="h-9 w-full animate-pulse rounded-lg bg-[#052E16]" />
+      <div className="h-6 w-24 animate-pulse rounded bg-[var(--surface-elevated)]" />
+      <div className="h-9 w-full animate-pulse rounded-lg bg-[var(--surface-elevated)]" />
+      <div className="h-9 w-full animate-pulse rounded-lg bg-[var(--surface-elevated)]" />
+      <div className="h-9 w-full animate-pulse rounded-lg bg-[var(--primary)]/20" />
     </div>
   );
 }
