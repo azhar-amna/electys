@@ -105,14 +105,14 @@ function ResultsSkeleton() {
       className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 py-8 sm:px-6"
     >
       <div className="flex items-center justify-between gap-3">
-        <div className="h-7 w-56 animate-pulse rounded bg-[#161F1A]" />
-        <div className="h-8 w-20 animate-pulse rounded-lg border border-[#1F2E26] bg-[#111814]" />
+        <div className="h-7 w-56 animate-pulse rounded bg-[var(--surface-elevated)]" />
+        <div className="h-8 w-20 animate-pulse rounded-lg border border-[var(--border)] bg-[var(--surface)] " />
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
         {[1, 2, 3].map((n) => (
           <div
             key={n}
-            className="h-10 animate-pulse rounded-lg border border-[#1F2E26] bg-[#111814]"
+            className="h-10 animate-pulse rounded-lg border border-[var(--border)] bg-[var(--surface)]"
           />
         ))}
       </div>
@@ -120,7 +120,7 @@ function ResultsSkeleton() {
         {[1, 2, 3].map((n) => (
           <div
             key={n}
-            className="h-20 animate-pulse rounded-lg border border-[#1F2E26] bg-[#111814]"
+            className="h-20 animate-pulse rounded-lg border border-[var(--border)] bg-[var(--surface)]"
           />
         ))}
       </div>
@@ -128,7 +128,7 @@ function ResultsSkeleton() {
         {[1, 2, 3].map((n) => (
           <div
             key={n}
-            className="h-20 animate-pulse rounded-lg bg-[#090D0B]"
+            className="h-20 animate-pulse rounded-lg bg-[var(--background)]"
           />
         ))}
       </div>
