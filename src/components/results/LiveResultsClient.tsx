@@ -414,7 +414,7 @@ const regionalLeaders = useMemo(() => {
               aria-label="Election"
               value={selectedElectionId ? String(selectedElectionId) : ""}
               onChange={(e) => handleElectionChange(e.target.value)}
-              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30"focus:border-[var(--primary)] focus:outline-none"
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30"
             >
               {elections.map((election) => (
                 <option
@@ -433,7 +433,7 @@ const regionalLeaders = useMemo(() => {
                 setSelectedRegionId(e.target.value);
                 setSelectedStationId("ALL");
               }}
-              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30"focus:border-[var(--primary)] focus:outline-none"
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30"
             >
               <option value="ALL">All Regions</option>
               {regions.map((region) => (
@@ -447,7 +447,7 @@ const regionalLeaders = useMemo(() => {
               aria-label="Polling Station"
               value={selectedStationId}
               onChange={(e) => setSelectedStationId(e.target.value)}
-              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30"focus:border-[var(--primary)] focus:outline-none"
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30"
             >
               <option value="ALL">All Polling Stations</option>
               {availableStations.map((station) => (
@@ -595,9 +595,11 @@ const regionalLeaders = useMemo(() => {
           ? "Tied for Lead"
           : "Currently Leading"}
       </h2>
-
-      <span className="rounded-full bg-[#10B981]/15 px-3 py-1 text-xs font-semibold"style={{ color: "#FFFFFF" }}
+<span
+  className="rounded-full bg-[#10B981]/15 px-3 py-1 text-xs font-semibold"
+  style={{ color: "#FFFFFF" }}
 >
+    
         {leaderboard[0].percentage.toFixed(1)}%
       </span>
     </div>
