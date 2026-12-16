@@ -257,19 +257,19 @@ export default function BallotClient({
                 aria-selected={isCurrent}
                 onClick={() => handleSelectElection(election.election_id)}
                 className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium transition-colors ${
-                  isCurrent
-                    ? "border-[#10B981]/50 bg-[#052E16] text-[#22C55E]"
-                    : "border-[#1F2E26] bg-[#111814] text-[#9CA3AF] hover:border-[#10B981]/30 hover:text-[#F3F4F6]"
+                 isCurrent
+  ? "border-[var(--primary)]/50 bg-[var(--primary)]/15 text-[var(--primary)]"
+  : "border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] hover:border-[var(--primary)]/30 hover:text-[var(--foreground)]"
                 }`}
               >
                 <span>{election.title}</span>
                 {isVoted ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#090D0B] px-2 py-0.5 font-mono text-[10px] text-[#22C55E] uppercase">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[10px] text-[var(--success)] uppercase">
                     <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                     Voted
                   </span>
                 ) : (
-                  <span className="rounded-full bg-[#10B981]/15 px-2 py-0.5 font-mono text-[10px] text-[#10B981] uppercase">
+                  <span className="rounded-full bg-[var(--primary)]/15 px-2 py-0.5 font-mono text-[10px] text-[var(--primary)] uppercase">
                     Open
                   </span>
                 )}
@@ -282,11 +282,11 @@ export default function BallotClient({
       {/* Permanent anonymous confirmation card for THIS election only */}
       {hasVotedInSelectedElection ? (
         <div className="mx-auto flex w-full max-w-lg flex-col py-6">
-          <section className="ems-card border-[#10B981]/50 p-8 text-center">
+          <section className="ems-card border-[var(--success)]/50 p-8 text-center">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[#10B981]/50 bg-[#052E16] text-[#22C55E]">
               <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
             </div>
-            <h1 className="mt-4 text-xl font-semibold text-[#F3F4F6]">
+            <h1 className="mt-4 text-xl font-semibold text-[var(--foreground)]">
               Encrypted Ballot Recorded
             </h1>
             <p className="mt-2 text-xs text-[#9CA3AF]">
@@ -333,10 +333,10 @@ export default function BallotClient({
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-xl font-semibold tracking-tight text-[#F3F4F6]">
+              <h1 className="text-xl font-semibold tracking-tight text-[var(--foreground)]">
                 {selectedElection.title}
               </h1>
-              <p className="mt-0.5 font-mono text-xs text-[#9CA3AF]">
+              <p className="mt-0.5 font-mono text-xs text-[var(--muted)]">
                 {voter.cnic}
                 {voter.region ? ` • ${voter.region.region_name}` : ""}
               </p>
@@ -351,7 +351,7 @@ export default function BallotClient({
                 value={selectedStationId}
                 disabled={pollingStations.length === 0}
                 onChange={(e) => setSelectedStationId(e.target.value)}
-                className="w-full rounded-lg border border-[#1F2E26] bg-[#111814] px-3 py-2 text-sm text-[#F3F4F6] focus:border-[#10B981] focus:outline-none disabled:opacity-60"
+                 className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-none disabled:opacity-60"
               >
                 {pollingStations.length === 0 ? (
                   <option value="">No polling stations</option>
@@ -373,7 +373,7 @@ export default function BallotClient({
           {errorMessage && (
             <div
               role="alert"
-              className="flex items-center justify-between rounded-lg border border-[#EF4444]/40 bg-[#2A0D10] px-4 py-2.5 text-xs text-[#EF4444]"
+              className="flex items-center justify-between rounded-lg border border-[var(--danger)]/40 bg-[var(--surface-elevated)] px-4 py-2.5 text-xs text-[var(--danger)]"
             >
               <span className="inline-flex items-center gap-2">
                 <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -392,7 +392,7 @@ export default function BallotClient({
           {/* Candidate Selection */}
           <section className="ems-card p-5">
             <div className="flex items-center justify-between gap-3 border-b border-[#1F2E26] pb-3">
-              <h2 className="text-sm font-semibold text-[#F3F4F6]">
+              <h2 className="text-sm font-semibold text-[var(--foreground)]">
                 Select Candidate
               </h2>
               {hasMyRegionCandidates && (
@@ -449,11 +449,11 @@ export default function BallotClient({
                       }}
                       className={`flex cursor-pointer items-center gap-3.5 rounded-lg border p-4 text-left transition-colors ${
                         isSelected
-                          ? "border-[#10B981] bg-[#052E16]/50"
-                          : "border-[#1F2E26] bg-[#090D0B] hover:border-[#10B981]/50"
+  ? "border-[var(--primary)] bg-[var(--primary)]/10"
+  : "border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)]/50"
                       }`}
                     >
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#1F2E26] bg-[#111814] p-1">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] p-1">
                         {candidate.election_symbol?.image_url ? (
                           <Image
                             unoptimized
@@ -472,14 +472,14 @@ export default function BallotClient({
                       </div>
 
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-[#F3F4F6]">
+                        <p className="truncate text-sm font-semibold text-[var(--foreground)]">
                           {candidate.name}
                         </p>
-                        <p className="truncate text-xs text-[#10B981]">
+                        <p className="truncate text-xs text-[var(--primary)]">
                           {candidate.political_party?.party_name ??
                             "Independent"}
                         </p>
-                        <p className="truncate text-[11px] text-[#6B7280]">
+                        <p className="truncate text-[11px] text-[var(--muted)]">
                           {candidate.region?.region_name ??
                             `Region #${candidate.region_id}`}
                         </p>
@@ -523,7 +523,7 @@ export default function BallotClient({
                 setErrorMessage(null);
                 setConfirmModalOpen(true);
               }}
-              className="cursor-pointer rounded-lg bg-[#10B981] px-5 py-2.5 text-sm font-semibold text-[#090D0B] transition-colors hover:bg-[#22C55E] disabled:cursor-not-allowed disabled:opacity-50"
+              className="cursor-pointer rounded-lg bg-[var(--primary)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Cast Ballot
             </button>
@@ -544,12 +544,12 @@ export default function BallotClient({
             aria-modal="true"
             aria-labelledby="confirm-ballot-title"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-xl border border-[#10B981]/45 bg-[#111814] p-6 shadow-2xl"
+            className="w-full max-w-md rounded-xl border border-[var(--primary)]/45 bg-[var(--surface)] p-6 shadow-2xl"
           >
             <div className="flex items-center justify-between">
               <h2
                 id="confirm-ballot-title"
-                className="text-base font-semibold text-[#F3F4F6]"
+                className="text-base font-semibold text-[var(--foreground)]"
               >
                 Confirm Ballot
               </h2>
@@ -564,7 +564,7 @@ export default function BallotClient({
               </button>
             </div>
 
-            <div className="mt-4 rounded-lg border border-[#1F2E26] bg-[#090D0B] p-3.5 text-sm">
+            <div className="mt-4 rounded-lg border border-[var(--border)] bg-[var(--background)] p-3.5 text-sm">
               <p className="text-xs text-[#9CA3AF]">
                 {selectedElection.title}
               </p>
@@ -595,7 +595,7 @@ export default function BallotClient({
                 type="button"
                 disabled={isCasting}
                 onClick={() => setConfirmModalOpen(false)}
-                className="cursor-pointer rounded-lg border border-[#1F2E26] bg-[#090D0B] px-4 py-2 text-xs font-medium text-[#9CA3AF] hover:text-[#F3F4F6]"
+                className="cursor-pointer rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] px-4 py-2 text-xs font-medium text-[var(--muted)] hover:text-[var(--foreground)]"
               >
                 Cancel
               </button>
@@ -603,7 +603,7 @@ export default function BallotClient({
                 type="button"
                 disabled={isCasting}
                 onClick={handleConfirmCastVote}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#10B981] px-4 py-2 text-xs font-semibold text-[#090D0B] hover:bg-[#22C55E] disabled:opacity-60"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--primary-hover)] disabled:opacity-60"
               >
                 {isCasting && (
                   <Loader2
