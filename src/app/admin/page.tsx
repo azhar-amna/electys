@@ -85,14 +85,14 @@ async function AdminOverviewContent() {
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-      <h1 className="text-xl font-semibold tracking-tight text-[#F3F4F6]">
+      <h1 className="text-xl font-semibold tracking-tight text-[var(--foreground)]">
         Overview
       </h1>
 
       {firstError && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-lg border border-[#EF4444]/40 bg-[#2A0D10] p-3.5 text-xs text-[#EF4444]"
+          className="flex items-start gap-2 rounded-lg border border-[var(--danger)]/40 bg-[var(--surface-elevated)] p-3.5 text-xs text-[var(--danger)]"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{firstError.message}</span>
@@ -105,7 +105,7 @@ async function AdminOverviewContent() {
           href="/admin/voters"
           className="ems-card p-4 transition-colors hover:border-[#F59E0B]/50"
         >
-          <p className="text-xs text-[#9CA3AF]">Pending Voters</p>
+          <p className="text-xs text-[var(--muted)]">Pending Voters</p>
           <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#F59E0B]">
             {pendingVoters}
           </p>
@@ -115,8 +115,8 @@ async function AdminOverviewContent() {
           href="/admin/voters"
           className="ems-card p-4 transition-colors hover:border-[#10B981]/50"
         >
-          <p className="text-xs text-[#9CA3AF]">Approved Voters</p>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#22C55E]">
+          <p className="text-xs text-[var(--muted)]">Approved Voters</p>
+          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[var(--success)]">
             {approvedVoters}
           </p>
         </Link>
@@ -125,8 +125,8 @@ async function AdminOverviewContent() {
           href="/admin/candidates"
           className="ems-card p-4 transition-colors hover:border-[#10B981]/50"
         >
-          <p className="text-xs text-[#9CA3AF]">Total Candidates</p>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#F3F4F6]">
+          <p className="text-xs text-[var(--muted)]">Total Candidates</p>
+          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[var(--foreground)]">
             {totalCandidates}
           </p>
         </Link>
@@ -135,10 +135,10 @@ async function AdminOverviewContent() {
           href="/admin/elections"
           className="ems-card p-4 transition-colors hover:border-[#10B981]/50"
         >
-          <p className="text-xs text-[#9CA3AF]">Active Election</p>
+          <p className="text-xs text-[var(--muted)]">Active Election</p>
           <p
             className={`mt-2 truncate text-base font-semibold ${
-              activeElection ? "text-[#22C55E]" : "text-[#6B7280]"
+              activeElection ? "text-[var(--success)]" : "text-[var(--dim)]"
             }`}
             title={activeElection?.title ?? undefined}
           >
@@ -149,32 +149,32 @@ async function AdminOverviewContent() {
 
       {/* Elections Table */}
       <section className="ems-card overflow-hidden">
-        <div className="flex items-center justify-between border-b border-[#1F2E26] px-4 py-3">
-          <h2 className="text-sm font-medium text-[#F3F4F6]">Elections</h2>
+        <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
+          <h2 className="text-sm font-medium text-[var(--foreground)]">Elections</h2>
           <Link
             href="/admin/elections"
-            className="text-xs text-[#10B981] hover:text-[#22C55E]"
+            className="text-xs text-[var(--primary)] hover:text-[var(--primary-hover)]"
           >
             Manage
           </Link>
         </div>
 
         {recentElections.length === 0 ? (
-          <p className="p-6 text-center text-xs text-[#9CA3AF]">
+          <p className="p-6 text-center text-xs text-[var(--muted)]">
             No elections yet.
           </p>
         ) : (
-          <div className="divide-y divide-[#1F2E26]">
+          <div className="divide-y divide-[var(--border)]">
             {recentElections.map((election) => (
               <div
                 key={election.election_id}
                 className="flex items-center justify-between gap-4 px-4 py-3 text-sm"
               >
                 <div className="min-w-0">
-                  <p className="truncate font-medium text-[#F3F4F6]">
+                  <p className="truncate font-medium text-[var(--foreground)]">
                     {election.title}
                   </p>
-                  <p className="font-mono text-xs text-[#6B7280]">
+                  <p className="font-mono text-xs text-[var(--muted)]">
                     {formatDate(election.start_date)} —{" "}
                     {formatDate(election.end_date)}
                   </p>
@@ -192,16 +192,16 @@ async function AdminOverviewContent() {
 function AdminOverviewSkeleton() {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
-      <div className="h-7 w-28 animate-pulse rounded bg-[#161F1A]" />
+      <div className="h-7 w-28 animate-pulse rounded bg-[var(--surface-elevated)]" />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[1, 2, 3, 4].map((n) => (
           <div
             key={n}
-            className="h-24 animate-pulse rounded-lg border border-[#1F2E26] bg-[#111814]"
+            className="h-24 animate-pulse rounded-lg border border-[var(--border)] bg-[var(--surface)]"
           />
         ))}
       </div>
-      <div className="h-48 animate-pulse rounded-lg border border-[#1F2E26] bg-[#111814]" />
+      <div className="h-48 animate-pulse rounded-lg border border-[var(--border)] bg-[var(--surface)]" />
     </div>
   );
 }
