@@ -115,7 +115,7 @@ async function BallotContent({ searchParams }: BallotPageProps) {
             )}
           </div>
 
-          <h1className="mt-4 text-xl font-semibold text-[var(--foreground)]">
+          <h1 className="mt-4 text-xl font-semibold text-[var(--foreground)]">
             Voting Ballot Locked
           </h1>
 
@@ -166,7 +166,7 @@ async function BallotContent({ searchParams }: BallotPageProps) {
             <Clock className="h-6 w-6" aria-hidden="true" />
           </div>
 
-          <h1className="mt-4 text-xl font-semibold text-[var(--foreground)]">
+          <h1 className="mt-4 text-xl font-semibold text-[var(--foreground)]">
             No Active Elections
           </h1>
 

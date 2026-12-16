@@ -68,94 +68,88 @@ export default function Navbar() {
     }
   }
 
+  const isOnLoginPage = pathname === "/login";
+
   return (
-    <div className="pointer-events-none sticky top-3 z-50 flex w-full justify-center px-3">
-      <header className="pointer-events-auto flex h-11 items-center gap-2 rounded-full border border-[#1F2E26] bg-[#111814]/92 px-2.5 shadow-lg shadow-black/50 backdrop-blur-md">
+    <div className="pointer-events-none sticky top-2.5 z-50 flex w-full justify-center px-3 sm:top-3 sm:px-4">
+      <header className="pointer-events-auto flex min-h-11 w-full max-w-5xl items-center justify-between gap-2 rounded-full border border-[var(--border)] bg-[var(--background-alt)]/95 px-2.5 py-1.5 shadow-lg shadow-black/25 backdrop-blur-md sm:w-auto sm:max-w-full sm:justify-center sm:gap-2.5 sm:px-3">
         <Link
           href="/"
-          className="flex items-center gap-2 rounded-full px-2 py-1 text-sm font-semibold tracking-tight text-[#F3F4F6] transition-colors hover:text-[#22C55E]"
+          className="inline-flex shrink-0 items-center gap-2 rounded-full px-2 py-1 text-sm font-semibold tracking-tight whitespace-nowrap text-[var(--foreground)] transition-colors hover:text-[var(--primary)]"
         >
           <ShieldCheck
-            className="h-4 w-4 text-[#10B981]"
+            className="h-4 w-4 shrink-0 text-[var(--primary)]"
             aria-hidden="true"
           />
           <span>Electys</span>
         </Link>
 
-        <span className="h-4 w-px bg-[#1F2E26]" aria-hidden="true" />
-<Link
-  href="/contact"
-  className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-    pathname === "/contact"
-      ? "bg-[#161F1A] text-[#22C55E]"
-      : "text-[#9CA3AF] hover:text-[#22C55E]"
-  }`}
->
-  Contact Us
-</Link>
-        <ThemeToggle />
-        {isAuthLoading ? (
-          <div
-            aria-label="Loading session"
-            className="h-7 w-24 animate-pulse rounded-full bg-[#161F1A]"
-          />
-        ) : user ? (
-          <div className="flex items-center gap-1.5">
-            {isAdmin ? (
-              <Link
-                href={inAdminArea ? "/" : "/admin"}
-                className="rounded-full px-3 py-1 text-xs font-medium text-[#9CA3AF] transition-colors hover:bg-[#161F1A] hover:text-[#F3F4F6]"
-              >
-                {inAdminArea ? "Results" : "Console"}
-              </Link>
-            ) : (
-              <Link
-                href={inVoterArea ? "/" : "/dashboard"}
-                className="rounded-full px-3 py-1 text-xs font-medium text-[#9CA3AF] transition-colors hover:bg-[#161F1A] hover:text-[#F3F4F6]"
-              >
-                {inVoterArea ? "Results" : "Portal"}
-              </Link>
-            )}
+        <span
+          className="hidden h-4 w-px shrink-0 bg-[var(--border)] sm:block"
+          aria-hidden="true"
+        />
 
-            <span
-              className="hidden max-w-[140px] truncate rounded-full border border-[#1F2E26] bg-[#090D0B] px-2.5 py-1 text-[11px] text-white sm:inline-block"
-              title={user.email ?? undefined}
-            >
-              {user.email}
-            </span>
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+          <ThemeToggle />
 
-            <button
-              type="button"
-              onClick={handleLogout}
-              disabled={isSigningOut}
-              title="Logout"
-              aria-label="Logout"
-              className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-full border border-[#1F2E26] bg-[#090D0B] px-2.5 text-xs font-medium text-[#9CA3AF] transition-colors hover:border-[#EF4444]/50 hover:text-[#EF4444] disabled:opacity-50"
-            >
-              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden text-white sm:inline">Logout</span>
-            </button>
-          </div>
-        ) : (
-          <div className="flex items-center gap-1.5">
+          {isAuthLoading ? (
+            <div
+              aria-label="Loading session"
+              className="h-8 w-16 shrink-0 animate-pulse rounded-full bg-[var(--surface-elevated)]"
+            />
+          ) : user ? (
+            <div className="flex min-w-0 items-center gap-1.5">
+              {isAdmin ? (
+                <Link
+                  href={inAdminArea ? "/" : "/admin"}
+                  className="inline-flex h-8 shrink-0 items-center rounded-full px-2.5 text-xs font-medium whitespace-nowrap text-[var(--muted)] transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--foreground)] sm:px-3"
+                >
+                  {inAdminArea ? "Results" : "Console"}
+                </Link>
+              ) : (
+                <Link
+                  href={inVoterArea ? "/" : "/dashboard"}
+                  className="inline-flex h-8 shrink-0 items-center rounded-full px-2.5 text-xs font-medium whitespace-nowrap text-[var(--muted)] transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--foreground)] sm:px-3"
+                >
+                  {inVoterArea ? "Results" : "Portal"}
+                </Link>
+              )}
+
+              <span
+                className="hidden max-w-[140px] truncate rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] text-[var(--muted)] md:inline-block lg:max-w-[180px]"
+                title={user.email ?? undefined}
+              >
+                {user.email}
+              </span>
+
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={isSigningOut}
+                title="Logout"
+                aria-label="Logout"
+                className="inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs font-medium whitespace-nowrap text-[var(--muted)] transition-colors hover:border-[var(--danger)]/50 hover:text-[var(--danger)] disabled:opacity-50"
+              >
+                <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="hidden sm:inline">Logout</span>
+              </button>
+            </div>
+          ) : isOnLoginPage ? (
             <Link
               href="/register"
-              className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-                pathname === "/register"
-                  ? "bg-[#161F1A] text-[#F3F4F6]"
-                  : "text-[#9CA3AF] hover:text-[#F3F4F6]"
-              }`}
+              className="inline-flex h-8 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] px-3.5 text-xs font-semibold whitespace-nowrap text-white transition-colors hover:bg-[var(--primary-hover)] hover:text-white"
             >
               Register
             </Link>
+          ) : (
             <Link
               href="/login"
-              className="rounded-full bg-[#10B981] px-3.5 py-1 text-xs font-semibold text-[#090D0B] transition-colors hover:bg-[#22C55E]"
+              className="inline-flex h-8 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] px-3.5 text-xs font-semibold whitespace-nowrap text-white transition-colors hover:bg-[var(--primary-hover)] hover:text-white"
             >
               Login
             </Link>
-          </div>
-        )}
+          )}
+        </div>
       </header>
     </div>
   );

@@ -7,6 +7,7 @@ import {
   Image as ImageIcon,
   Loader2,
   RefreshCw,
+  Trophy,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { parsePositiveInt, sanitizePublicError } from "@/lib/validation";
@@ -36,16 +37,6 @@ interface RankedCandidate {
   votes: number;
   percentage: number;
   rank: number;
-}
-interface RegionalLeaderSummary {
-  region: Region;
-  leaders: {
-    candidate: CandidateWithRelations;
-    votes: number;
-  }[];
-  totalVotes: number;
-  percentage: number;
-  stationCount: number;
 }
 
 function getStatusPillClass(status: ElectionStatus): string {
@@ -267,77 +258,19 @@ export default function LiveResultsClient({
       selectedRegionId,
       selectedStationId,
     ]);
-  // Regional Leaders
-const regionalLeaders = useMemo(() => {
-  return regions.map((region) => {
-    // Find all polling stations belonging to this region
-    const regionStations = stations.filter(
-      (station) => station.region_id === region.region_id
-    );
+  const leadingCandidate =
+    !isLoadingElection && leaderboard.length > 0 && leaderboard[0].votes > 0
+      ? leaderboard[0]
+      : null;
 
-    const stationIds = new Set(
-      regionStations.map((station) => station.station_id)
-    );
+  const isTiedForLead =
+    leadingCandidate !== null &&
+    leaderboard.length > 1 &&
+    leaderboard[0].votes === leaderboard[1].votes;
 
-    // Find candidates contesting in this region
-    const regionCandidates = candidates.filter(
-      (candidate) => candidate.region_id === region.region_id
-    );
-
-    const candidateIds = new Set(
-      regionCandidates.map((candidate) => candidate.candidate_id)
-    );
-
-    const votesMap = new Map<number, number>();
-
-    // Add votes recorded at stations in this region
-    for (const result of results) {
-      if (
-        !stationIds.has(result.station_id) ||
-        !candidateIds.has(result.candidate_id)
-      ) {
-        continue;
-      }
-
-      votesMap.set(
-        result.candidate_id,
-        (votesMap.get(result.candidate_id) ?? 0) +
-          (Number(result.total_votes) || 0)
-      );
-    }
-
-    const rankedCandidates = regionCandidates
-      .map((candidate) => ({
-        candidate,
-        votes: votesMap.get(candidate.candidate_id) ?? 0,
-      }))
-      .sort((a, b) => {
-        if (b.votes !== a.votes) return b.votes - a.votes;
-        return a.candidate.name.localeCompare(b.candidate.name);
-      });
-
-    const totalVotes = rankedCandidates.reduce(
-      (sum, item) => sum + item.votes,
-      0
-    );
-
-    const topVotes = rankedCandidates[0]?.votes ?? 0;
-
-    const leaders =
-      topVotes > 0
-        ? rankedCandidates.filter((item) => item.votes === topVotes)
-        : [];
-
-    return {
-      region,
-      leaders,
-      totalVotes,
-      percentage:
-        totalVotes > 0 ? (topVotes / totalVotes) * 100 : 0,
-      stationCount: regionStations.length,
-    };
-  });
-}, [regions, stations, candidates, results]);
+  const standingsCandidates = leadingCandidate
+    ? leaderboard.slice(1)
+    : leaderboard;
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 py-8 sm:px-6">
@@ -463,282 +396,210 @@ const regionalLeaders = useMemo(() => {
 
           {/* KPI Strip */}
           <div className="grid grid-cols-3 gap-3">
-            <div className="ems-card p-4">
+            <div className="ems-card p-3 sm:p-4">
               <p className="text-xs text-[var(--muted)]">Total Votes</p>
-              <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[var(--success)]">
+              <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-[var(--success)] sm:text-2xl">
                 {totalVotesCast.toLocaleString()}
               </p>
             </div>
-            <div className="ems-card p-4">
+            <div className="ems-card p-3 sm:p-4">
               <p className="text-xs text-[var(--muted)]">Candidates</p>
-              <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[var(--foreground)]">
+              <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-[var(--foreground)] sm:text-2xl">
                 {leaderboard.length}
               </p>
             </div>
-            <div className="ems-card p-4">
+            <div className="ems-card p-3 sm:p-4">
               <p className="text-xs text-[var(--muted)]">Stations Reporting</p>
-              <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[var(--foreground)]">
+              <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-[var(--foreground)] sm:text-2xl">
                 {reportingStationsCount}
               </p>
             </div>
           </div>
-          {/* Results Disclaimer */}
-<p className="text-xs leading-relaxed text-[var(--muted)]">
-  Displayed results are subject to verification and official certification.
-</p>
-          {/* Regional Leaders */}
-<section className="ems-card p-5">
-  <div className="mb-4">
-    <h2 className="text-lg font-semibold text-[var(--foreground)]">
-      Regional Leaders
-    </h2>
 
-    <p className="mt-1 text-xs text-[var(--muted)]">
-      Leading candidates across all election regions.
-      Select a region to view its detailed results.
-    </p>
-  </div>
+          {/* Leading Candidate Highlight */}
+          {leadingCandidate && (
+            <section
+              aria-label={isTiedForLead ? "Tied for Lead" : "Currently Leading"}
+              className="ems-card rounded-xl border border-[var(--primary)]/35 bg-[var(--primary)]/5 p-4 sm:p-5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-[var(--primary)] font-mono text-xs font-bold text-white">
+                    {leadingCandidate.rank}
+                  </span>
+                  <Trophy
+                    className="h-4 w-4 shrink-0 text-[var(--primary)]"
+                    aria-hidden="true"
+                  />
+                  <h2 className="text-sm font-semibold text-[var(--foreground)] sm:text-base">
+                    {isTiedForLead ? "Tied for Lead" : "Currently Leading"}
+                  </h2>
+                </div>
 
-  <div className="grid gap-3 sm:grid-cols-2">
-    {regionalLeaders.map((item) => {
-      const isSelected =
-        selectedRegionId === String(item.region.region_id);
+                <span className="rounded-full bg-[var(--primary)]/15 px-3 py-1 font-mono text-xs font-semibold tabular-nums text-[var(--primary)]">
+                  {leadingCandidate.percentage.toFixed(1)}%
+                </span>
+              </div>
 
-      return (
-        <button
-          key={item.region.region_id}
-          type="button"
-          onClick={() => {
-            setSelectedRegionId(String(item.region.region_id));
-            setSelectedStationId("ALL");
-          }}
-          aria-pressed={isSelected}
-          className={`rounded-xl border p-4 text-left transition-colors ${
-            isSelected
-              ? "border-[var(--primary)] bg-[var(--primary)]/10"
-              : "border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)]"
-          }`}
-        >
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <h3 className="font-semibold text-[var(--foreground)]">
-                {item.region.region_name}
-              </h3>
+              <div className="mt-4 flex items-center justify-between gap-3 sm:gap-5">
+                {/* Leading Candidate Image & Details */}
+                <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--background)] p-1.5 sm:h-16 sm:w-16">
+                    {leadingCandidate.candidate.election_symbol?.image_url ? (
+                      <Image
+                        unoptimized
+                        src={
+                          leadingCandidate.candidate.election_symbol.image_url
+                        }
+                        alt={
+                          leadingCandidate.candidate.election_symbol.symbol_name
+                        }
+                        width={64}
+                        height={64}
+                        className="h-full w-full object-contain"
+                      />
+                    ) : (
+                      <ImageIcon
+                        className="h-6 w-6 text-[var(--dim)]"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </div>
 
-              <p className="mt-1 text-xs text-[var(--muted)]">
-                {item.region.location ?? "Location not set"}
-                {item.region.type
-                  ? ` · ${item.region.type}`
-                  : ""}
-              </p>
-            </div>
+                  <div className="min-w-0">
+                    <h3 className="truncate text-base font-bold text-[var(--foreground)] sm:text-lg">
+                      {leadingCandidate.candidate.name}
+                    </h3>
 
-           <span className="rounded-full bg-[var(--primary)]/15 px-2 py-1 text-xs text-[var(--primary)]">
-  {item.stationCount} stations
-</span>
-          </div>
-
-          <div className="mt-4 border-t border-[var(--border)] pt-3">
-            {item.leaders.length > 0 ? (
-              <>
-                <p className="text-xs text-[var(--muted)]">
-                  {item.leaders.length > 1
-                    ? "Tied for Lead"
-                    : "Currently Leading"}
-                </p>
-
-                {item.leaders.map((leader) => (
-                  <div
-                    key={leader.candidate.candidate_id}
-                    className="mt-2"
-                  >
-                    <p className="font-semibold text-[var(--foreground)]">
-                      {leader.candidate.name}
+                    <p className="mt-0.5 truncate text-xs text-[var(--muted)] sm:text-sm">
+                      <span className="font-medium text-[var(--primary)]">
+                        {leadingCandidate.candidate.political_party
+                          ?.party_name ?? "Independent"}
+                      </span>
+                      {leadingCandidate.candidate.region?.region_name
+                        ? ` · ${leadingCandidate.candidate.region.region_name}`
+                        : ""}
                     </p>
 
-                    <p className="text-xs text-[var(--primary)]">
-                      {leader.candidate.political_party?.party_name ??
-                        "Independent"}
+                    <p className="mt-1.5 font-mono text-sm font-semibold tabular-nums text-[var(--foreground)]">
+                      {leadingCandidate.votes.toLocaleString()} votes
                     </p>
                   </div>
-                ))}
-
-                <div className="mt-3 flex items-center justify-between">
-                  <span className="font-mono text-sm text-[var(--foreground)]">
-                    {item.leaders[0].votes.toLocaleString()} votes
-                  </span>
-
-                  <span className="font-mono text-sm font-semibold text-[var(--success)]">
-                    {item.percentage.toFixed(1)}%
-                  </span>
                 </div>
-              </>
-            ) : (
-              <p className="text-xs text-[var(--muted)]">
-                No votes recorded yet.
-              </p>
-            )}
-          </div>
-        </button>
-      );
-    })}
-  </div>
-</section>
 
-{/* Leading Candidate Highlight */}
-{leaderboard.length > 0 && leaderboard[0].votes > 0 && (
-  <div className="ems-card rounded-xl border border-[var(--primary)]/30 bg-[var(--primary)]/5 p-5">
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <h2 className="text-base font-semibold text-[var(--foreground)]">
-        🏆 {leaderboard.length > 1 &&
-        leaderboard[0].votes === leaderboard[1].votes
-          ? "Tied for Lead"
-          : "Currently Leading"}
-      </h2>
-<span
-  className="rounded-full bg-[var(--primary)]/15 px-3 py-1 text-xs font-semibold"
-  style={{ color: "#FFFFFF" }}
->
-    
-        {leaderboard[0].percentage.toFixed(1)}%
-      </span>
-    </div>
-
-    <div className="mt-5 flex items-center gap-5">
-      {/* Circular Vote Percentage */}
-      <div
-        className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full"
-        style={{
-         background: `conic-gradient(var(--primary) ${Math.min(
-  100,
-  Math.max(0, leaderboard[0].percentage)
-)}%, var(--border) 0)`,
-        }}
-      >
-        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[var(--background)]">
-          <span className="font-mono text-lg font-bold text-[var(--primary)]">
-            {leaderboard[0].percentage.toFixed(1)}%
-          </span>
-        </div>
-      </div>
-
-      {/* Leading Candidate Details */}
-      <div className="min-w-0">
-        <h3 className="truncate text-lg font-bold text-[var(--foreground)]">
-          {leaderboard[0].candidate.name}
-        </h3>
-
-        <p className="mt-1 text-sm text-[var(--primary)]">
-          {leaderboard[0].candidate.political_party?.party_name ??
-            "Independent"}
-        </p>
-
-        <p className="mt-2 font-mono text-sm text-[var(--foreground)]">
-          {leaderboard[0].votes.toLocaleString()} votes
-        </p>
-      </div>
-    </div>
-  </div>
-)}
-
+                {/* Circular Vote Percentage */}
+                <div
+                  className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full sm:h-20 sm:w-20"
+                  style={{
+                    background: `conic-gradient(var(--primary) ${Math.min(
+                      100,
+                      Math.max(0, leadingCandidate.percentage)
+                    )}%, var(--border) 0)`,
+                  }}
+                >
+                  <div className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-[var(--background)] sm:h-16 sm:w-16">
+                    <span className="font-mono text-xs font-bold tabular-nums text-[var(--primary)] sm:text-sm">
+                      {leadingCandidate.percentage.toFixed(1)}%
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
 
           {/* Standings */}
-          <section className="ems-card divide-y divide-[var(--border)] overflow-hidden">
-            {isLoadingElection ? (
-              <div className="flex items-center justify-center py-12">
-                <Loader2
-                  className="h-5 w-5 animate-spin text-[var(--primary)]"
-                  aria-hidden="true"
-                />
-              </div>
-            ) : leaderboard.length === 0 ? (
-              <p className="p-8 text-center text-xs text-[var(--muted)]">
-                No candidates found.
-              </p>
-            ) : (
-              leaderboard.map(({ candidate, votes, percentage, rank }) => {
-                const isLeader = rank === 1 && votes > 0;
-                const barWidth = Math.min(100, Math.max(0, percentage));
+          {(isLoadingElection ||
+            leaderboard.length === 0 ||
+            standingsCandidates.length > 0) && (
+            <section className="ems-card divide-y divide-[var(--border)] overflow-hidden">
+              {isLoadingElection ? (
+                <div className="flex items-center justify-center py-12">
+                  <Loader2
+                    className="h-5 w-5 animate-spin text-[var(--primary)]"
+                    aria-hidden="true"
+                  />
+                </div>
+              ) : leaderboard.length === 0 ? (
+                <p className="p-8 text-center text-xs text-[var(--muted)]">
+                  No candidates found.
+                </p>
+              ) : (
+                standingsCandidates.map(
+                  ({ candidate, votes, percentage, rank }) => {
+                    const barWidth = Math.min(100, Math.max(0, percentage));
 
-                return (
-                  <div
-                    key={candidate.candidate_id}
-                    className={`p-4 ${isLeader ? "bg-[var(--primary)]/5" : ""}`}
-                  >
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span
-                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded font-mono text-xs font-semibold ${
-                            isLeader
-                              ? "bg-[var(--primary)] text-white"
-                              : "bg-[var(--surface-elevated)] text-[var(--muted)]"
-                          }`}
-                        >
-                          {rank}
-                        </span>
-
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded border border-[var(--border)] bg-[var(--background)] p-1">
-                          {candidate.election_symbol?.image_url ? (
-                            <Image
-                              unoptimized
-                              src={candidate.election_symbol.image_url}
-                              alt={candidate.election_symbol.symbol_name}
-                              width={36}
-                              height={36}
-                              className="h-full w-full object-contain"
-                            />
-                          ) : (
-                            <ImageIcon
-                              className="h-4 w-4 text-[var(--dim)]"
-                              aria-hidden="true"
-                            />
-                          )}
-                        </div>
-
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-[var(--foreground)]">
-                            {candidate.name}
-                          </p>
-                          <p className="truncate text-xs text-[var(--muted)]">
-                            <span className="text-[var(--primary)]">
-                              {candidate.political_party?.party_name ??
-                                "Independent"}
+                    return (
+                      <div key={candidate.candidate_id} className="p-4">
+                        <div className="flex items-center justify-between gap-4">
+                          <div className="flex min-w-0 items-center gap-3">
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-[var(--surface-elevated)] font-mono text-xs font-semibold text-[var(--muted)]">
+                              {rank}
                             </span>
-                            {candidate.region?.region_name
-                              ? ` · ${candidate.region.region_name}`
-                              : ""}
-                          </p>
+
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded border border-[var(--border)] bg-[var(--background)] p-1">
+                              {candidate.election_symbol?.image_url ? (
+                                <Image
+                                  unoptimized
+                                  src={candidate.election_symbol.image_url}
+                                  alt={candidate.election_symbol.symbol_name}
+                                  width={36}
+                                  height={36}
+                                  className="h-full w-full object-contain"
+                                />
+                              ) : (
+                                <ImageIcon
+                                  className="h-4 w-4 text-[var(--dim)]"
+                                  aria-hidden="true"
+                                />
+                              )}
+                            </div>
+
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-semibold text-[var(--foreground)]">
+                                {candidate.name}
+                              </p>
+                              <p className="truncate text-xs text-[var(--muted)]">
+                                <span className="text-[var(--primary)]">
+                                  {candidate.political_party?.party_name ??
+                                    "Independent"}
+                                </span>
+                                {candidate.region?.region_name
+                                  ? ` · ${candidate.region.region_name}`
+                                  : ""}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="shrink-0 text-right font-mono tabular-nums">
+                            <p className="text-base font-semibold text-[var(--foreground)]">
+                              {votes.toLocaleString()}
+                            </p>
+                            <p className="text-xs text-[var(--muted)]">
+                              {percentage.toFixed(1)}%
+                            </p>
+                          </div>
+                        </div>
+
+                        <div
+                          role="progressbar"
+                          aria-label={`${candidate.name} vote share`}
+                          aria-valuenow={Number(percentage.toFixed(1))}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-elevated)]"
+                        >
+                          <div
+                            className="h-full rounded-full bg-[var(--primary)] transition-all duration-500 ease-out"
+                            style={{ width: `${barWidth}%` }}
+                          />
                         </div>
                       </div>
-
-                      <div className="shrink-0 text-right font-mono tabular-nums">
-                        <p className="text-base font-semibold text-[var(--foreground)]">
-                          {votes.toLocaleString()}
-                        </p>
-                       <p className="text-xs text-[var(--foreground)]">
-                          {percentage.toFixed(1)}%
-                        </p>
-                      </div>
-                    </div>
-
-                    <div
-                      role="progressbar"
-                      aria-label={`${candidate.name} vote share`}
-                      aria-valuenow={Number(percentage.toFixed(1))}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-elevated)]"
-                    >
-                      <div
-                        className="h-full rounded-full bg-[var(--primary)] transition-all duration-500 ease-out"
-                        style={{ width: `${barWidth}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </section>
+                    );
+                  }
+                )
+              )}
+            </section>
+          )}
         </>
       )}
     </div>

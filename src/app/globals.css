@@ -143,10 +143,12 @@ body {
    NAVIGATION
 ================================= */
 
-header {
-  background: var(--background-alt) !important;
-  border-color: var(--border) !important;
-  color: var(--foreground) !important;
+@layer base {
+  header {
+    background: var(--background-alt);
+    border-color: var(--border);
+    color: var(--foreground);
+  }
 }
 /* =================================
    BUTTONS
@@ -191,12 +193,14 @@ textarea:focus {
    LINKS
 ================================= */
 
-a {
-  transition: color 0.2s ease;
-}
+@layer base {
+  a {
+    transition: color 0.2s ease;
+  }
 
-a:hover {
-  color: var(--primary-light);
+  a:hover {
+    color: var(--primary-light);
+  }
 }
 
 /* =================================
@@ -250,10 +254,12 @@ tr:hover {
    FOOTER
 ================================= */
 
-footer {
-  background: var(--background-alt);
-  border-color: var(--border);
-  color: var(--muted);
+@layer base {
+  footer {
+    background: var(--background-alt);
+    border-color: var(--border);
+    color: var(--muted);
+  }
 }
 
 /* =================================
@@ -278,21 +284,6 @@ body {
   background: var(--surface) !important;
   color: var(--foreground) !important;
   border-color: var(--border) !important;
-}
-
-header {
-  background: var(--background-alt) !important;
-  color: var(--foreground) !important;
-  border-color: var(--border) !important;
-}
-
-header a {
-  color: var(--foreground) !important;
-}
-
-footer {
-  background: var(--background-alt) !important;
-  color: var(--muted) !important;
 }
 
 input,
