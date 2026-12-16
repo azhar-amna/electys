@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { LogOut, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -92,6 +93,7 @@ export default function Navbar() {
 >
   Contact Us
 </Link>
+        <ThemeToggle />
         {isAuthLoading ? (
           <div
             aria-label="Loading session"
