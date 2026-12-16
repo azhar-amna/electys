@@ -272,17 +272,17 @@ if (trimmedDob > getLatestEligibleDob()) {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-baseline gap-3">
-          <h1 className="text-xl font-semibold tracking-tight text-[#F3F4F6]">
+          <h1 className="text-xl font-semibold tracking-tight text-[var(--foreground)]">
             Voter Dashboard
           </h1>
-          <span className="font-mono text-xs text-[#9CA3AF]">{voter.cnic}</span>
+          <span className="font-mono text-xs text-[var(--muted)]">{voter.cnic}</span>
         </div>
 
         <button
           type="button"
           onClick={handleRefreshStatus}
           disabled={isRefreshing}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#1F2E26] bg-[#111814] px-3 py-1.5 text-xs font-medium text-[#9CA3AF] transition-colors hover:border-[#10B981]/50 hover:text-[#F3F4F6] disabled:opacity-60"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--muted)] transition-colors hover:border-[var(--primary)]/50 hover:text-[var(--foreground)] disabled:opacity-60"
         >
           <RefreshCw
             className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`}
@@ -294,16 +294,16 @@ if (trimmedDob > getLatestEligibleDob()) {
 
       {/* Status Card */}
       {isProfileIncomplete && (
-        <div className="flex items-start gap-3 rounded-lg border border-[#F59E0B]/40 bg-[#291C06]/60 p-4">
+        <div className="flex items-start gap-3 rounded-lg border border-[var(--warning)]/40 bg-[var(--surface-elevated)] p-4">
           <AlertTriangle
-            className="mt-0.5 h-4 w-4 shrink-0 text-[#F59E0B]"
+            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--warning)]"
             aria-hidden="true"
           />
           <div>
-            <p className="text-sm font-semibold text-[#F59E0B]">
+            <p className="text-sm font-semibold text-[var(--warning)]">
               Profile Incomplete
             </p>
-            <p className="mt-0.5 text-xs text-[#F3F4F6]/80">
+            <p className="mt-0.5 text-xs text-[var(--muted)]">
               Complete your details below to submit for admin verification.
             </p>
           </div>
@@ -311,16 +311,16 @@ if (trimmedDob > getLatestEligibleDob()) {
       )}
 
       {isPendingApproval && (
-        <div className="flex items-start gap-3 rounded-lg border border-[#F59E0B]/40 bg-[#291C06]/60 p-4">
+        <div className="flex items-start gap-3 rounded-lg border border-[var(--warning)]/40 bg-[var(--surface-elevated)] p-4">
           <Clock
-            className="mt-0.5 h-4 w-4 shrink-0 text-[#F59E0B]"
+            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--warning)]"
             aria-hidden="true"
           />
           <div>
-            <p className="text-sm font-semibold text-[#F59E0B]">
+            <p className="text-sm font-semibold text-[var(--warning)]">
               Pending Admin Approval
             </p>
-            <p className="mt-0.5 text-xs text-[#F3F4F6]/80">
+            <p className="mt-0.5 text-xs text-[var(--muted)]">
               Your submitted details are awaiting verification.
             </p>
           </div>
@@ -328,16 +328,16 @@ if (trimmedDob > getLatestEligibleDob()) {
       )}
 
       {isRejected && (
-        <div className="flex items-start gap-3 rounded-lg border border-[#EF4444]/45 bg-[#2A0D10]/80 p-4">
+        <div className="flex items-start gap-3 rounded-lg border border-[var(--danger)]/45 bg-[var(--surface-elevated)] p-4">
           <XCircle
-            className="mt-0.5 h-4 w-4 shrink-0 text-[#EF4444]"
+            className="mt-0.5 h-4 w-4 shrink-0 text-[var(--danger)]"
             aria-hidden="true"
           />
           <div className="space-y-1">
-            <p className="text-sm font-semibold text-[#EF4444]">
+            <p className="text-sm font-semibold text-[var(--danger)]">
               Registration Rejected
             </p>
-            <p className="text-xs text-[#F3F4F6]">
+            <p className="text-xs text-[var(--foreground)]">
               {voter.rejection_reason?.trim() || "Please update and resubmit."}
             </p>
           </div>
@@ -345,20 +345,20 @@ if (trimmedDob > getLatestEligibleDob()) {
       )}
 
       {isApproved && (
-        <div className="space-y-3 rounded-lg border border-[#10B981]/50 bg-[#052E16]/70 p-4">
+        <div className="space-y-3 rounded-lg border border-[var(--success)]/50 bg-[var(--surface-elevated)]/70 p-4">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div className="flex items-start gap-3">
               <CheckCircle2
-                className="mt-0.5 h-5 w-5 shrink-0 text-[#22C55E]"
+                className="mt-0.5 h-5 w-5 shrink-0 text-[var(--success)]"
                 aria-hidden="true"
               />
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-sm font-semibold text-[#F3F4F6]">
-                    Approved &amp; Verified Voter
-                  </p>
+                  <span className="truncate font-medium text-[var(--foreground)]">
+  Approved &amp; Verified Voter
+</span>
                   {activeElections.length > 0 && (
-                    <span className="rounded-full border border-[#10B981]/40 bg-[#090D0B] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#22C55E] uppercase">
+                    <span className="rounded-full border border-[var(--success)]/40 bg-[var(--surface)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--success)] uppercase">
                       {activeElections.filter(
                         (e) => !votedElectionIds.includes(e.election_id)
                       ).length > 0
@@ -372,7 +372,7 @@ if (trimmedDob > getLatestEligibleDob()) {
                   )}
                 </div>
                 {activeElections.length === 0 && (
-                  <p className="mt-0.5 text-xs text-[#9CA3AF]">
+                  <p className="mt-0.5 text-xs text-[var(--muted)]">
                     No active elections right now.
                   </p>
                 )}
@@ -381,7 +381,7 @@ if (trimmedDob > getLatestEligibleDob()) {
 
             <Link
               href="/ballot"
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#10B981] px-4 py-2 text-xs font-semibold text-[#090D0B] transition-colors hover:bg-[#22C55E]"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--primary-hover)]"
             >
               <Vote className="h-4 w-4" aria-hidden="true" />
               <span>Go to Voting Ballot</span>
@@ -390,7 +390,7 @@ if (trimmedDob > getLatestEligibleDob()) {
           </div>
 
           {activeElections.length > 0 && (
-            <div className="divide-y divide-[#1F2E26] overflow-hidden rounded-lg border border-[#1F2E26] bg-[#090D0B]/80">
+            <div className="divide-y divide-[var(--border)] overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)]/80">
               {activeElections.map((election) => {
                 const alreadyVoted = votedElectionIds.includes(
                   election.election_id
@@ -400,18 +400,18 @@ if (trimmedDob > getLatestEligibleDob()) {
                     key={election.election_id}
                     className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs"
                   >
-                    <span className="truncate font-medium text-[#F3F4F6]">
+                    <span className="truncate font-medium text-[var(--foreground)]">
                       {election.title}
                     </span>
                     {alreadyVoted ? (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#10B981]/35 bg-[#052E16] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#22C55E] uppercase">
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--success)]/35 bg-[var(--surface-elevated)] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--success)] uppercase">
                         <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                         Voted
                       </span>
                     ) : (
                       <Link
                         href={`/ballot?election=${election.election_id}`}
-                        className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#10B981] px-2.5 py-1 font-semibold text-[#090D0B] hover:bg-[#22C55E]"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[var(--primary)] px-2.5 py-1 font-semibold text-white hover:bg-[var(--primary-hover)]"
                       >
                         <span>Vote</span>
                         <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -428,13 +428,13 @@ if (trimmedDob > getLatestEligibleDob()) {
       {successMessage && (
         <div
           role="status"
-          className="flex items-center justify-between rounded-lg border border-[#10B981]/40 bg-[#052E16]/70 px-4 py-2.5 text-xs text-[#22C55E]"
+          className="flex items-center justify-between rounded-lg border border-[var(--success)]/40 bg-[var(--surface-elevated)]/70 px-4 py-2.5 text-xs text-[var(--success)]"
         >
           <span>{successMessage}</span>
           <button
             type="button"
             onClick={() => setSuccessMessage(null)}
-            className="cursor-pointer text-[#F3F4F6] hover:underline"
+            className="cursor-pointer text-[var(--foreground)] hover:underline"
           >
             Dismiss
           </button>
@@ -444,7 +444,7 @@ if (trimmedDob > getLatestEligibleDob()) {
       {(formError || regionsError) && (
         <div
           role="alert"
-          className="flex items-center justify-between rounded-lg border border-[#EF4444]/40 bg-[#2A0D10] px-4 py-2.5 text-xs text-[#EF4444]"
+          className="flex items-center justify-between rounded-lg border border-[var(--danger)]/40 bg-[var(--surface-elevated)] px-4 py-2.5 text-xs text-[var(--danger)]"
         >
           <span className="inline-flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -465,7 +465,7 @@ if (trimmedDob > getLatestEligibleDob()) {
       {/* Profile Form OR Read-only Details */}
       {canEditProfile ? (
         <section className="ems-card p-6">
-          <h2 className="border-b border-[#1F2E26] pb-3 text-sm font-semibold text-[#F3F4F6]">
+          <h2 className="border-b border-[var(--border)] pb-3 text-sm font-semibold text-[var(--foreground)]">
             {isRejected ? "Update Profile" : "Complete Profile"}
           </h2>
 
@@ -478,7 +478,7 @@ if (trimmedDob > getLatestEligibleDob()) {
               <div className="space-y-1.5 sm:col-span-2">
                 <label
                   htmlFor="voter-name"
-                  className="block text-xs font-medium text-[#9CA3AF]"
+                  className="block text-xs font-medium text-[var(--muted)]"
                 >
                   Full Name
                 </label>
@@ -488,14 +488,14 @@ if (trimmedDob > getLatestEligibleDob()) {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-lg border border-[#1F2E26] bg-[#090D0B] px-3 py-2 text-sm text-[#F3F4F6] focus:border-[#10B981] focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-none"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label
                   htmlFor="voter-gender"
-                  className="block text-xs font-medium text-[#9CA3AF]"
+                  className="block text-xs font-medium text-[var(--muted)]"
                 >
                   Gender
                 </label>
@@ -504,7 +504,7 @@ if (trimmedDob > getLatestEligibleDob()) {
                   required
                   value={gender}
                   onChange={(e) => setGender(e.target.value)}
-                  className="w-full rounded-lg border border-[#1F2E26] bg-[#090D0B] px-3 py-2 text-sm text-[#F3F4F6] focus:border-[#10B981] focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-none"
                 >
                   <option value="" disabled>
                     Select
@@ -524,7 +524,7 @@ if (trimmedDob > getLatestEligibleDob()) {
               <div className="space-y-1.5">
                 <label
                   htmlFor="voter-dob"
-                  className="block text-xs font-medium text-[#9CA3AF]"
+                  className="block text-xs font-medium text-[var(--muted)]"
                 >
                   Date of Birth
                 </label>
@@ -535,14 +535,14 @@ if (trimmedDob > getLatestEligibleDob()) {
   max={getLatestEligibleDob()}
   value={dob}
   onChange={(e) => setDob(e.target.value)}
-  className="w-full rounded-lg border border-[#1F2E26] bg-[#090D0B] px-3 py-2 text-sm text-[#F3F4F6] focus:border-[#10B981] focus:outline-none"
+  className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-none"
 />
               </div>
 
               <div className="space-y-1.5">
                 <label
                   htmlFor="voter-phone"
-                  className="block text-xs font-medium text-[#9CA3AF]"
+                  className="block text-xs font-medium text-[var(--muted)]"
                 >
                   Phone Number
                 </label>
@@ -553,14 +553,14 @@ if (trimmedDob > getLatestEligibleDob()) {
                   value={phoneNo}
                   onChange={(e) => setPhoneNo(e.target.value)}
                   placeholder="+92 300 1234567"
-                  className="w-full rounded-lg border border-[#1F2E26] bg-[#090D0B] px-3 py-2 text-sm text-[#F3F4F6] placeholder-[#6B7280] focus:border-[#10B981] focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] placeholder-[var(--dim)] focus:border-[var(--primary)] focus:outline-none"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label
                   htmlFor="voter-province"
-                  className="block text-xs font-medium text-[#9CA3AF]"
+                  className="block text-xs font-medium text-[var(--muted)]"
                 >
                   Province
                 </label>
@@ -571,7 +571,7 @@ if (trimmedDob > getLatestEligibleDob()) {
                   required
                   value={province}
                   onChange={(e) => setProvince(e.target.value)}
-                  className="w-full rounded-lg border border-[#1F2E26] bg-[#090D0B] px-3 py-2 text-sm text-[#F3F4F6] focus:border-[#10B981] focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-none"
                 />
                 <datalist id="ems-province-suggestions">
                   {PROVINCE_SUGGESTIONS.map((item) => (
@@ -583,7 +583,7 @@ if (trimmedDob > getLatestEligibleDob()) {
               <div className="space-y-1.5">
                 <label
                   htmlFor="voter-district"
-                  className="block text-xs font-medium text-[#9CA3AF]"
+                  className="block text-xs font-medium text-[var(--muted)]"
                 >
                   District
                 </label>
@@ -593,14 +593,14 @@ if (trimmedDob > getLatestEligibleDob()) {
                   required
                   value={district}
                   onChange={(e) => setDistrict(e.target.value)}
-                  className="w-full rounded-lg border border-[#1F2E26] bg-[#090D0B] px-3 py-2 text-sm text-[#F3F4F6] focus:border-[#10B981] focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-none"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label
                   htmlFor="voter-region"
-                  className="block text-xs font-medium text-[#9CA3AF]"
+                  className="block text-xs font-medium text-[var(--muted)]"
                 >
                   Region
                 </label>
@@ -610,7 +610,7 @@ if (trimmedDob > getLatestEligibleDob()) {
                   disabled={regions.length === 0}
                   value={regionId}
                   onChange={(e) => setRegionId(e.target.value)}
-                  className="w-full rounded-lg border border-[#1F2E26] bg-[#090D0B] px-3 py-2 text-sm text-[#F3F4F6] focus:border-[#10B981] focus:outline-none disabled:opacity-60"
+                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-none disabled:opacity-60"
                 >
                   <option value="" disabled>
                     {regions.length === 0 ? "No regions available" : "Select"}
@@ -627,11 +627,11 @@ if (trimmedDob > getLatestEligibleDob()) {
               </div>
             </div>
 
-            <div className="flex justify-end border-t border-[#1F2E26] pt-4">
+            <div className="flex justify-end border-t border-[var(--border)] pt-4">
               <button
                 type="submit"
                 disabled={isSubmitting || regions.length === 0}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#10B981] px-4 py-2 text-sm font-semibold text-[#090D0B] transition-colors hover:bg-[#22C55E] disabled:opacity-60"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--primary-hover)] disabled:opacity-60"
               >
                 {isSubmitting && (
                   <Loader2
@@ -646,7 +646,7 @@ if (trimmedDob > getLatestEligibleDob()) {
         </section>
       ) : (
         <section className="ems-card p-6">
-          <h2 className="border-b border-[#1F2E26] pb-3 text-sm font-semibold text-[#F3F4F6]">
+          <h2 className="border-b border-[var(--border)] pb-3 text-sm font-semibold text-[var(--foreground)]">
             Voter Details
           </h2>
 
@@ -671,11 +671,11 @@ if (trimmedDob > getLatestEligibleDob()) {
             ].map((field) => (
               <div
                 key={field.label}
-                className="rounded-lg border border-[#1F2E26] bg-[#090D0B] p-3"
+                className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3"
               >
-                <dt className="text-[11px] text-[#6B7280]">{field.label}</dt>
+                <dt className="text-[11px] text-[var(--dim)]">{field.label}</dt>
                 <dd
-                  className={`mt-1 truncate text-sm font-medium text-[#F3F4F6] ${
+                  className={`mt-1 truncate text-sm font-medium text-[var(--foreground)] ${
                     field.mono ? "font-mono" : ""
                   }`}
                 >
