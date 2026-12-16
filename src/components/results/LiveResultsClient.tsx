@@ -344,7 +344,7 @@ const regionalLeaders = useMemo(() => {
       {/* Top Row */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="text-xl font-semibold tracking-tight text-[#F3F4F6] sm:text-2xl">
+          <h1 className="text-xl font-semibold tracking-tight text-[var(--foreground)] sm:text-2xl">
             {selectedElection ? selectedElection.title : "Election Results"}
           </h1>
 
@@ -372,7 +372,7 @@ const regionalLeaders = useMemo(() => {
             type="button"
             disabled={isRefreshing || isLoadingElection}
             onClick={() => void loadElectionData(selectedElectionId, false)}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#1F2E26] bg-[#111814] px-3 py-1.5 text-xs font-medium text-[#9CA3AF] transition-colors hover:border-[#10B981]/50 hover:text-[#F3F4F6] disabled:opacity-60"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--muted)] transition-colors hover:border-[var(--primary)] hover:text-[var(--foreground)] disabled:opacity-60"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`}
@@ -386,7 +386,7 @@ const regionalLeaders = useMemo(() => {
       {errorMessage && (
         <div
           role="alert"
-          className="flex items-center justify-between gap-3 rounded-lg border border-[#EF4444]/40 bg-[#2A0D10] px-4 py-2.5 text-xs text-[#EF4444]"
+          className="flex items-center justify-between gap-3 rounded-lg border border-[var(--danger)]/40 bg-[var(--surface-elevated)] px-4 py-2.5 text-xs text-[var(--danger)]"
         >
           <span className="inline-flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -403,7 +403,7 @@ const regionalLeaders = useMemo(() => {
       )}
 
       {elections.length === 0 ? (
-        <div className="ems-card p-10 text-center text-sm text-[#9CA3AF]">
+        <div className="ems-card p-10 text-center text-sm text-[var(--muted)]">
           No elections published yet.
         </div>
       ) : (
@@ -414,7 +414,7 @@ const regionalLeaders = useMemo(() => {
               aria-label="Election"
               value={selectedElectionId ? String(selectedElectionId) : ""}
               onChange={(e) => handleElectionChange(e.target.value)}
-              className="rounded-lg border border-[#1F2E26] bg-[#111814] px-3 py-2 text-sm text-[#F3F4F6] focus:border-[#10B981] focus:outline-none"
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30"focus:border-[var(--primary)] focus:outline-none"
             >
               {elections.map((election) => (
                 <option
@@ -433,7 +433,7 @@ const regionalLeaders = useMemo(() => {
                 setSelectedRegionId(e.target.value);
                 setSelectedStationId("ALL");
               }}
-              className="rounded-lg border border-[#1F2E26] bg-[#111814] px-3 py-2 text-sm text-[#F3F4F6] focus:border-[#10B981] focus:outline-none"
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30"focus:border-[var(--primary)] focus:outline-none"
             >
               <option value="ALL">All Regions</option>
               {regions.map((region) => (
@@ -447,7 +447,7 @@ const regionalLeaders = useMemo(() => {
               aria-label="Polling Station"
               value={selectedStationId}
               onChange={(e) => setSelectedStationId(e.target.value)}
-              className="rounded-lg border border-[#1F2E26] bg-[#111814] px-3 py-2 text-sm text-[#F3F4F6] focus:border-[#10B981] focus:outline-none"
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/30"focus:border-[var(--primary)] focus:outline-none"
             >
               <option value="ALL">All Polling Stations</option>
               {availableStations.map((station) => (
@@ -464,36 +464,36 @@ const regionalLeaders = useMemo(() => {
           {/* KPI Strip */}
           <div className="grid grid-cols-3 gap-3">
             <div className="ems-card p-4">
-              <p className="text-xs text-[#9CA3AF]">Total Votes</p>
+              <p className="text-xs text-[var(--muted)]">Total Votes</p>
               <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#22C55E]">
                 {totalVotesCast.toLocaleString()}
               </p>
             </div>
             <div className="ems-card p-4">
-              <p className="text-xs text-[#9CA3AF]">Candidates</p>
-              <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#F3F4F6]">
+              <p className="text-xs text-[var(--muted)]">Candidates</p>
+              <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[var(--foreground)]">
                 {leaderboard.length}
               </p>
             </div>
             <div className="ems-card p-4">
-              <p className="text-xs text-[#9CA3AF]">Stations Reporting</p>
-              <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#F3F4F6]">
+              <p className="text-xs text-[var(--muted)]">Stations Reporting</p>
+              <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[var(--foreground)]">
                 {reportingStationsCount}
               </p>
             </div>
           </div>
           {/* Results Disclaimer */}
-<p className="text-xs leading-relaxed text-[#9CA3AF]">
+<p className="text-xs leading-relaxed text-[var(--muted)]">
   Displayed results are subject to verification and official certification.
 </p>
           {/* Regional Leaders */}
 <section className="ems-card p-5">
   <div className="mb-4">
-    <h2 className="text-lg font-semibold text-white">
+    <h2 className="text-lg font-semibold text-[var(--foreground)]">
       Regional Leaders
     </h2>
 
-    <p className="mt-1 text-xs text-[#9CA3AF]">
+    <p className="mt-1 text-xs text-[var(--muted)]">
       Leading candidates across all election regions.
       Select a region to view its detailed results.
     </p>
@@ -515,17 +515,17 @@ const regionalLeaders = useMemo(() => {
           aria-pressed={isSelected}
           className={`rounded-xl border p-4 text-left transition-colors ${
             isSelected
-              ? "border-[#10B981] bg-[#052E16]/40"
-              : "border-[#1F2E26] bg-[#111814] hover:border-[#10B981]/50"
+              ? "border-[var(--primary)] bg-[var(--primary)]/10"
+              : "border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)]"
           }`}
         >
           <div className="flex items-start justify-between gap-2">
             <div>
-              <h3 className="font-semibold text-white">
+              <h3 className="font-semibold text-[var(--foreground)]">
                 {item.region.region_name}
               </h3>
 
-              <p className="mt-1 text-xs text-[#9CA3AF]">
+              <p className="mt-1 text-xs text-[var(--muted)]">
                 {item.region.location ?? "Location not set"}
                 {item.region.type
                   ? ` · ${item.region.type}`
@@ -538,10 +538,10 @@ const regionalLeaders = useMemo(() => {
             </span>
           </div>
 
-          <div className="mt-4 border-t border-[#1F2E26] pt-3">
+          <div className="mt-4 border-t border-[var(--border)] pt-3">
             {item.leaders.length > 0 ? (
               <>
-                <p className="text-xs text-[#9CA3AF]">
+                <p className="text-xs text-[var(--muted)]">
                   {item.leaders.length > 1
                     ? "Tied for Lead"
                     : "Currently Leading"}
@@ -552,7 +552,7 @@ const regionalLeaders = useMemo(() => {
                     key={leader.candidate.candidate_id}
                     className="mt-2"
                   >
-                    <p className="font-semibold text-[#F3F4F6]">
+                    <p className="font-semibold text-[var(--foreground)]">
                       {leader.candidate.name}
                     </p>
 
@@ -564,7 +564,7 @@ const regionalLeaders = useMemo(() => {
                 ))}
 
                 <div className="mt-3 flex items-center justify-between">
-                  <span className="font-mono text-sm text-white">
+                  <span className="font-mono text-sm text-[var(--foreground)]">
                     {item.leaders[0].votes.toLocaleString()} votes
                   </span>
 
@@ -574,7 +574,7 @@ const regionalLeaders = useMemo(() => {
                 </div>
               </>
             ) : (
-              <p className="text-xs text-[#9CA3AF]">
+              <p className="text-xs text-[var(--muted)]">
                 No votes recorded yet.
               </p>
             )}
@@ -587,9 +587,9 @@ const regionalLeaders = useMemo(() => {
 
 {/* Leading Candidate Highlight */}
 {leaderboard.length > 0 && leaderboard[0].votes > 0 && (
-  <div className="ems-card rounded-xl border border-[#10B981]/30 bg-[#052E16]/20 p-5">
+  <div className="ems-card rounded-xl border border-[var(--primary)]/30 bg-[var(--primary)]/5 p-5">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h2 className="text-base font-semibold text-[#F3F4F6]">
+      <h2 className="text-base font-semibold text-[var(--foreground)]">
         🏆 {leaderboard.length > 1 &&
         leaderboard[0].votes === leaderboard[1].votes
           ? "Tied for Lead"
@@ -607,14 +607,14 @@ const regionalLeaders = useMemo(() => {
       <div
         className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full"
         style={{
-          background: `conic-gradient(#10B981 ${Math.min(
-            100,
-            Math.max(0, leaderboard[0].percentage)
-          )}%, #1F2E26 0)`,
+         background: `conic-gradient(var(--primary) ${Math.min(
+  100,
+  Math.max(0, leaderboard[0].percentage)
+)}%, var(--border) 0)`,
         }}
       >
-        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#090D0B]">
-          <span className="font-mono text-lg font-bold text-[#22C55E]">
+        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[var(--background)]">
+          <span className="font-mono text-lg font-bold text-[var(--primary)]">
             {leaderboard[0].percentage.toFixed(1)}%
           </span>
         </div>
@@ -622,7 +622,7 @@ const regionalLeaders = useMemo(() => {
 
       {/* Leading Candidate Details */}
       <div className="min-w-0">
-        <h3 className="truncate text-lg font-bold text-white">
+        <h3 className="truncate text-lg font-bold text-[var(--foreground)]">
           {leaderboard[0].candidate.name}
         </h3>
 
@@ -631,7 +631,7 @@ const regionalLeaders = useMemo(() => {
             "Independent"}
         </p>
 
-        <p className="mt-2 font-mono text-sm text-[#D1D5DB]">
+        <p className="mt-2 font-mono text-sm text-[var(--foreground)]">
           {leaderboard[0].votes.toLocaleString()} votes
         </p>
       </div>
@@ -641,7 +641,7 @@ const regionalLeaders = useMemo(() => {
 
 
           {/* Standings */}
-          <section className="ems-card divide-y divide-[#1F2E26] overflow-hidden">
+          <section className="ems-card divide-y divide-[var(--border)] overflow-hidden">
             {isLoadingElection ? (
               <div className="flex items-center justify-center py-12">
                 <Loader2
@@ -650,7 +650,7 @@ const regionalLeaders = useMemo(() => {
                 />
               </div>
             ) : leaderboard.length === 0 ? (
-              <p className="p-8 text-center text-xs text-[#9CA3AF]">
+              <p className="p-8 text-center text-xs text-[var(--muted)]">
                 No candidates found.
               </p>
             ) : (
@@ -661,21 +661,21 @@ const regionalLeaders = useMemo(() => {
                 return (
                   <div
                     key={candidate.candidate_id}
-                    className={`p-4 ${isLeader ? "bg-[#052E16]/25" : ""}`}
+                    className={`p-4 ${isLeader ? "bg-[var(--primary)]/5" : ""}`}
                   >
                     <div className="flex items-center justify-between gap-4">
                       <div className="flex min-w-0 items-center gap-3">
                         <span
                           className={`flex h-7 w-7 shrink-0 items-center justify-center rounded font-mono text-xs font-semibold ${
                             isLeader
-                              ? "bg-[#10B981] text-[#090D0B]"
-                              : "bg-[#161F1A] text-[#9CA3AF]"
+                              ? "bg-[var(--primary)] text-white"
+                              : "bg-[var(--surface-elevated)] text-[var(--muted)]"
                           }`}
                         >
                           {rank}
                         </span>
 
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded border border-[#1F2E26] bg-[#090D0B] p-1">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded border border-[var(--border)] bg-[var(--background)] p-1">
                           {candidate.election_symbol?.image_url ? (
                             <Image
                               unoptimized
@@ -694,10 +694,10 @@ const regionalLeaders = useMemo(() => {
                         </div>
 
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-[#F3F4F6]">
+                          <p className="truncate text-sm font-semibold text-[var(--foreground)]">
                             {candidate.name}
                           </p>
-                          <p className="truncate text-xs text-[#9CA3AF]">
+                          <p className="truncate text-xs text-[var(--muted)]">
                             <span className="text-[#10B981]">
                               {candidate.political_party?.party_name ??
                                 "Independent"}
@@ -710,10 +710,10 @@ const regionalLeaders = useMemo(() => {
                       </div>
 
                       <div className="shrink-0 text-right font-mono tabular-nums">
-                        <p className="text-base font-semibold text-[#F3F4F6]">
+                        <p className="text-base font-semibold text-[var(--foreground)]">
                           {votes.toLocaleString()}
                         </p>
-                        <p className="text-xs text-white">
+                       <p className="text-xs text-[var(--foreground)]">
                           {percentage.toFixed(1)}%
                         </p>
                       </div>
@@ -725,7 +725,7 @@ const regionalLeaders = useMemo(() => {
                       aria-valuenow={Number(percentage.toFixed(1))}
                       aria-valuemin={0}
                       aria-valuemax={100}
-                      className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#161F1A]"
+                      className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-elevated)]"
                     >
                       <div
                         className="h-full rounded-full bg-[#10B981] transition-all duration-500 ease-out"
