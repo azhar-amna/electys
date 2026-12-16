@@ -34,36 +34,32 @@ export default function FaqPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-10">
       
-<h1 className="text-3xl font-bold">
-  <span className="inline-block bg-[#10B981] px-3 py-1 rounded-md"
-    style={{ color: "#000000" }}
-  >
-    Frequently Asked Questions
-  </span>
-</h1>
-
-<p className="mt-3 text-sm font-medium text-[#D1FAE5]">
-  <span className="inline-block bg-[#1D4031] px-3 py-1.5 rounded-md border border-[#10B981]/30">
+<p className="mt-3 text-sm font-medium text-[var(--muted)]">
+  <span className="inline-block rounded-md border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-1.5">
     Quick answers about voting on Electys.
   </span>
 </p>
+
+<h1 className="text-3xl font-bold text-[var(--foreground)]">
+  <span className="inline-block rounded-md bg-[var(--primary)] px-3 py-1 text-white">
+    Frequently Asked Questions
+  </span>
+</h1>
 
 
       <div className="mt-8 flex flex-col gap-3">
         {FAQS.map((item) => (
           <details
             key={item.q}
-            className="group rounded-xl border border-slate-200 bg-white/70 p-4 shadow-sm"
+            className="group rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm"
           >
-            <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-slate-800">
+            <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-[var(--foreground)]">
               {item.q}
-              <span className="ml-4 text-lg text-teal-600 transition-transform group-open:rotate-45">
+              <span className="ml-4 text-lg text-[var(--primary)] transition-transform group-open:rotate-45">
                 +
               </span>
             </summary>
-            <p className="mt-3 text-sm leading-relaxed"
-              style={{ color: "#000000" }}
->
+           <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">
               {item.a}
             </p>
           </details>
