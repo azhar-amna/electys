@@ -24,7 +24,7 @@ async function HeroActions() {
 
           <Link
             href="/login"
-            className="inline-flex w-full items-center justify-center rounded-lg border border-[#1F2E26] bg-[#090D0B] px-5 py-2.5 text-sm font-medium text-[#F3F4F6] transition-colors hover:border-[#10B981]/60 hover:text-[#22C55E] sm:w-auto"
+            className="inline-flex w-full items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)] sm:w-auto"
           >
             Sign in to Dashboard
           </Link>
@@ -33,7 +33,7 @@ async function HeroActions() {
 
       <Link
         href="/faq"
-        className="inline-flex w-full items-center justify-center rounded-lg border border-[#1F2E26] bg-[#090D0B] px-5 py-2.5 text-sm font-medium text-[#F3F4F6] transition-colors hover:border-[#10B981]/60 hover:text-[#22C55E] sm:w-auto"
+        className="inline-flex w-full items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)] sm:w-auto"
       >
         FAQ
       </Link>
@@ -64,12 +64,12 @@ export default function HomePage() {
 
           <h1
             id="hero-heading"
-            className="mt-4 text-3xl font-bold tracking-tight text-[#F3F4F6] sm:text-4xl"
+            className="mt-4 text-3xl font-bold tracking-tight text-[var(--foreground)] sm:text-4xl"
           >
             Make Your Vote Count—Securely &amp; Transparently
           </h1>
 
-          <p className="mt-3 text-sm text-[#9CA3AF] sm:text-base">
+          <p className="mt-3 text-sm text-[var(--muted)] sm:text-base">
             Register with your CNIC and email in minutes to verify your
             eligibility, or sign in to cast your ballot and monitor live
             election tallies.
@@ -80,7 +80,7 @@ export default function HomePage() {
               <div className="mt-6 flex justify-center">
                 <Link
                   href="/faq"
-                  className="inline-flex w-full items-center justify-center rounded-lg border border-[#1F2E26] bg-[#090D0B] px-5 py-2.5 text-sm font-medium text-[#F3F4F6] transition-colors hover:border-[#10B981]/60 hover:text-[#22C55E] sm:w-auto"
+                  className="inline-flex w-full items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-medium text-[var(--foreground)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)] sm:w-auto"
                 >
                   FAQ
                 </Link>
