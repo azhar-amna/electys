@@ -71,8 +71,8 @@ export default function Navbar() {
   const isOnLoginPage = pathname === "/login";
 
   return (
-    <div className="pointer-events-none sticky top-2.5 z-50 flex w-full justify-center px-3 sm:top-3 sm:px-4">
-      <header className="pointer-events-auto flex min-h-11 w-full max-w-5xl items-center justify-between gap-2 rounded-full border border-[var(--border)] bg-[var(--background-alt)]/95 px-2.5 py-1.5 shadow-lg shadow-black/25 backdrop-blur-md sm:w-auto sm:max-w-full sm:justify-center sm:gap-2.5 sm:px-3">
+    <div className="pointer-events-none sticky top-0 z-50 flex w-full justify-center px-3 pt-2.5 pb-3 sm:px-4 sm:pt-3 sm:pb-3">
+      <header className="pointer-events-auto flex min-h-11 w-full max-w-5xl items-center justify-between gap-2 rounded-full border border-[var(--border)] bg-[var(--background-alt)]/95 px-2.5 py-1.5 shadow-sm shadow-black/20 backdrop-blur-md sm:w-auto sm:max-w-full sm:justify-center sm:gap-2.5 sm:px-3">
         <Link
           href="/"
           className="inline-flex shrink-0 items-center gap-2 rounded-full px-2 py-1 text-sm font-semibold tracking-tight whitespace-nowrap text-[var(--foreground)] transition-colors hover:text-[var(--primary)]"

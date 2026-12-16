@@ -39,30 +39,32 @@ export default function AdminSidebar() {
   return (
     <>
       {/* Mobile Compact Horizontal Nav */}
-      <nav
-        aria-label="Admin navigation"
-        className="flex items-center gap-1 overflow-x-auto border-b border-[var(--border)] bg-[var(--background-alt)] px-4 py-2 lg:hidden"
-      >
-        {ADMIN_NAV_LINKS.map((link) => {
-          const Icon = link.icon;
-          const active = isActive(link);
-          return (
-            <Link
-              key={link.href}
-              href={link.href}
-              aria-current={active ? "page" : undefined}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                active
-                  ? "bg-[var(--primary)]/15 text-[var(--primary)]"
-                  : "text-[var(--muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--foreground)]"
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{link.label}</span>
-            </Link>
-          );
-        })}
-      </nav>
+      <div className="px-4 pt-2 sm:px-6 lg:hidden">
+        <nav
+          aria-label="Admin navigation"
+          className="flex items-center gap-1 overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--background-alt)] p-1.5"
+        >
+          {ADMIN_NAV_LINKS.map((link) => {
+            const Icon = link.icon;
+            const active = isActive(link);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={active ? "page" : undefined}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                  active
+                    ? "bg-[var(--primary)]/15 text-[var(--primary)]"
+                    : "text-[var(--muted)] hover:bg-[var(--surface-elevated)] hover:text-[var(--foreground)]"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{link.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
 
       {/* Desktop Collapsible Sidebar */}
       <aside
@@ -70,7 +72,7 @@ export default function AdminSidebar() {
           collapsed ? "w-14" : "w-52"
         }`}
       >
-        <div className="sticky top-16 flex flex-col gap-3 p-2.5">
+        <div className="sticky top-[4.5rem] flex flex-col gap-3 p-2.5">
           <div
             className={`flex items-center ${
               collapsed ? "justify-center" : "justify-between px-2"
