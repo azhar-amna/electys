@@ -16,7 +16,7 @@ async function HeroActions() {
         <>
           <Link
             href="/register"
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#10B981] px-5 py-2.5 text-sm font-semibold text-[#090D0B] transition-colors hover:bg-[#22C55E] sm:w-auto"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--primary)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--primary-hover)] sm:w-auto"
           >
             <span>Register to Vote</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -51,17 +51,17 @@ export default function HomePage() {
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-48 w-96 rounded-full bg-[#10B981]/15 blur-3xl"
+          className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-48 w-96 rounded-full bg-[var(--primary)]/15 blur-3xl"
         />
 
         <div className="relative mx-auto max-w-2xl">
-<span className="inline-flex items-center gap-1.5 rounded-full border border-[#10B981]/30 bg-[#052E16]/70 px-3 py-1 text-xs font-medium text-[#22C55E]">
+
+<span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--primary)]/30 bg-[var(--surface-elevated)] px-3 py-1 text-xs font-medium text-[var(--primary)]">
   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-  <span className="text-white">
+  <span className="text-[var(--foreground)]">
     Verified Digital Election Portal
   </span>
 </span>
-
           <h1
             id="hero-heading"
             className="mt-4 text-3xl font-bold tracking-tight text-[var(--foreground)] sm:text-4xl"
