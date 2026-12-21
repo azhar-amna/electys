@@ -13,6 +13,7 @@ import {
   Image as ImageIcon,
   Loader2,
   Lock,
+  MapPin,
   X,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -63,21 +64,25 @@ export default function BallotClient({
       : activeElections[0].election_id;
   });
 
+  // Strictly scope polling stations to the voter's own constituency
+  const regionStations = useMemo(
+    () =>
+      voter.region_id === null
+        ? []
+        : pollingStations.filter((s) => s.region_id === voter.region_id),
+    [pollingStations, voter.region_id]
+  );
+
   const defaultStationId = useMemo(() => {
-    const sameRegionStation = pollingStations.find(
-      (s) => voter.region_id !== null && s.region_id === voter.region_id
-    );
-    if (sameRegionStation) return String(sameRegionStation.station_id);
-    if (pollingStations[0]) return String(pollingStations[0].station_id);
+    if (regionStations[0]) return String(regionStations[0].station_id);
     return "";
-  }, [pollingStations, voter.region_id]);
+  }, [regionStations]);
 
   const [selectedStationId, setSelectedStationId] =
     useState<string>(defaultStationId);
   const [selectedCandidateId, setSelectedCandidateId] = useState<number | null>(
     null
   );
-  const [regionScope, setRegionScope] = useState<"ALL" | "MY_REGION">("ALL");
 
   const [confirmModalOpen, setConfirmModalOpen] = useState(false);
   const [isCasting, setIsCasting] = useState(false);
@@ -114,48 +119,35 @@ export default function BallotClient({
     [activeElections, selectedElection.election_id, votedElectionIds]
   );
 
-  const electionCandidates = useMemo(
-    () =>
-      candidates.filter((c) => c.election_id === selectedElection.election_id),
-    [candidates, selectedElection.election_id]
-  );
-
-  const hasMyRegionCandidates = useMemo(
-    () =>
-      voter.region_id !== null &&
-      electionCandidates.some((c) => c.region_id === voter.region_id),
-    [electionCandidates, voter.region_id]
-  );
-
+  // Strictly scope candidates to the selected election AND the voter's own region
   const displayedCandidates = useMemo(() => {
-    const sorted = [...electionCandidates].sort((a, b) => {
-      const aMatch = voter.region_id !== null && a.region_id === voter.region_id;
-      const bMatch = voter.region_id !== null && b.region_id === voter.region_id;
-      if (aMatch && !bMatch) return -1;
-      if (!aMatch && bMatch) return 1;
-      return a.name.localeCompare(b.name);
-    });
-
-    if (regionScope === "MY_REGION" && voter.region_id !== null) {
-      return sorted.filter((c) => c.region_id === voter.region_id);
-    }
-
-    return sorted;
-  }, [electionCandidates, regionScope, voter.region_id]);
+    if (voter.region_id === null) return [];
+    return candidates
+      .filter(
+        (c) =>
+          c.election_id === selectedElection.election_id &&
+          c.region_id === voter.region_id
+      )
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [candidates, selectedElection.election_id, voter.region_id]);
 
   const selectedCandidate = useMemo(
     () =>
-      electionCandidates.find((c) => c.candidate_id === selectedCandidateId) ??
+      displayedCandidates.find((c) => c.candidate_id === selectedCandidateId) ??
       null,
-    [electionCandidates, selectedCandidateId]
+    [displayedCandidates, selectedCandidateId]
   );
 
-  const selectedStation = useMemo(
-    () =>
-      pollingStations.find((s) => String(s.station_id) === selectedStationId) ??
-      null,
-    [pollingStations, selectedStationId]
-  );
+  const selectedStation = useMemo(() => {
+    if (regionStations.length === 1) return regionStations[0];
+    return (
+      regionStations.find((s) => String(s.station_id) === selectedStationId) ??
+      null
+    );
+  }, [regionStations, selectedStationId]);
+
+  const hasNoStations = regionStations.length === 0;
+  const hasNoCandidates = displayedCandidates.length === 0;
 
   function handleSelectElection(electionId: number) {
     setSelectedElectionId(electionId);
@@ -173,6 +165,18 @@ export default function BallotClient({
   async function handleConfirmCastVote() {
     if (!selectedCandidate || !selectedStation) {
       setErrorMessage("Select a polling station and candidate.");
+      return;
+    }
+
+    if (
+      voter.region_id === null ||
+      selectedCandidate.region_id !== voter.region_id ||
+      selectedStation.region_id !== voter.region_id
+    ) {
+      setErrorMessage(
+        "You can only vote for a candidate and polling station in your assigned constituency."
+      );
+      setConfirmModalOpen(false);
       return;
     }
 
@@ -210,6 +214,13 @@ export default function BallotClient({
           router.refresh();
           return;
         }
+        if (lower.includes("region") || lower.includes("constituency")) {
+          setErrorMessage(
+            "You can only vote for a candidate and polling station in your assigned constituency."
+          );
+          setConfirmModalOpen(false);
+          return;
+        }
         setErrorMessage(
           sanitizePublicError(error, "Unable to submit ballot. Please try again.")
         );
@@ -231,6 +242,8 @@ export default function BallotClient({
 
   const canOpenConfirm =
     !hasVotedInSelectedElection &&
+    !hasNoStations &&
+    !hasNoCandidates &&
     Boolean(selectedStation) &&
     Boolean(selectedCandidate) &&
     !isCasting;
@@ -333,42 +346,80 @@ export default function BallotClient({
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-xl font-semibold tracking-tight text-[#F3F4F6]">
+              <h1 className="text-xl font-semibold tracking-tight text-[var(--foreground)]">
                 {selectedElection.title}
               </h1>
-              <p className="mt-0.5 font-mono text-xs text-[#9CA3AF]">
+              <p className="mt-0.5 font-mono text-xs text-[var(--muted)]">
                 {voter.cnic}
                 {voter.region ? ` • ${voter.region.region_name}` : ""}
               </p>
             </div>
 
-            <div className="w-full sm:w-72">
-              <label htmlFor="ballot-station-select" className="sr-only">
-                Polling Station
-              </label>
-              <select
-                id="ballot-station-select"
-                value={selectedStationId}
-                disabled={pollingStations.length === 0}
-                onChange={(e) => setSelectedStationId(e.target.value)}
-                className="w-full rounded-lg border border-[#1F2E26] bg-[#111814] px-3 py-2 text-sm text-[#F3F4F6] focus:border-[#10B981] focus:outline-none disabled:opacity-60"
+            {regionStations.length === 1 ? (
+              <div
+                aria-label="Assigned polling station"
+                className="inline-flex max-w-full items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs"
               >
-                {pollingStations.length === 0 ? (
-                  <option value="">No polling stations</option>
-                ) : (
-                  pollingStations.map((station) => (
+                <MapPin
+                  className="h-4 w-4 shrink-0 text-[var(--primary)]"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-[var(--foreground)]">
+                    {regionStations[0].name}
+                  </p>
+                  {regionStations[0].location && (
+                    <p className="truncate text-[11px] text-[var(--muted)]">
+                      {regionStations[0].location}
+                    </p>
+                  )}
+                </div>
+              </div>
+            ) : regionStations.length >= 2 ? (
+              <div className="w-full sm:w-80">
+                <label
+                  htmlFor="ballot-station-select"
+                  className="mb-1 block text-[11px] font-medium text-[var(--muted)]"
+                >
+                  Polling Station ({voter.region?.region_name ?? "Your Constituency"})
+                </label>
+                <select
+                  id="ballot-station-select"
+                  value={selectedStationId}
+                  onChange={(e) => setSelectedStationId(e.target.value)}
+                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-none"
+                >
+                  {regionStations.map((station) => (
                     <option
                       key={station.station_id}
                       value={String(station.station_id)}
                     >
                       {station.name}
-                      {station.region ? ` (${station.region.region_name})` : ""}
+                      {station.location ? ` — ${station.location}` : ""}
                     </option>
-                  ))
-                )}
-              </select>
-            </div>
+                  ))}
+                </select>
+              </div>
+            ) : null}
           </div>
+
+          {hasNoStations && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 rounded-lg border border-[var(--warning)]/45 bg-[var(--surface-elevated)] px-4 py-3 text-xs text-[var(--warning)]"
+            >
+              <AlertTriangle
+                className="mt-0.5 h-4 w-4 shrink-0"
+                aria-hidden="true"
+              />
+              <span>
+                No polling stations are configured for your constituency (
+                <strong>{voter.region?.region_name ?? "assigned region"}</strong>
+                ) yet. Voting is disabled until an administrator adds a local
+                polling booth.
+              </span>
+            </div>
+          )}
 
           {errorMessage && (
             <div
@@ -391,41 +442,22 @@ export default function BallotClient({
 
           {/* Candidate Selection */}
           <section className="ems-card p-5">
-            <div className="flex items-center justify-between gap-3 border-b border-[#1F2E26] pb-3">
-              <h2 className="text-sm font-semibold text-[#F3F4F6]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+              <h2 className="text-sm font-semibold text-[var(--foreground)]">
                 Select Candidate
               </h2>
-              {hasMyRegionCandidates && (
-                <div className="inline-flex gap-1 rounded-md border border-[#1F2E26] bg-[#090D0B] p-0.5 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setRegionScope("ALL")}
-                    className={`cursor-pointer rounded px-2.5 py-1 ${
-                      regionScope === "ALL"
-                        ? "bg-[#052E16] text-[#22C55E]"
-                        : "text-[#9CA3AF]"
-                    }`}
-                  >
-                    All
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setRegionScope("MY_REGION")}
-                    className={`cursor-pointer rounded px-2.5 py-1 ${
-                      regionScope === "MY_REGION"
-                        ? "bg-[#052E16] text-[#22C55E]"
-                        : "text-[#9CA3AF]"
-                    }`}
-                  >
-                    My Region
-                  </button>
-                </div>
+              {voter.region && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--primary)]/30 bg-[var(--primary)]/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-[var(--primary)]">
+                  <MapPin className="h-3 w-3" aria-hidden="true" />
+                  <span>{voter.region.region_name}</span>
+                </span>
               )}
             </div>
 
-            {displayedCandidates.length === 0 ? (
-              <p className="py-10 text-center text-xs text-[#9CA3AF]">
-                No candidates available for this election.
+            {hasNoCandidates ? (
+              <p className="py-10 text-center text-xs text-[var(--muted)]">
+                No candidates are contesting in your constituency for this
+                election
               </p>
             ) : (
               <div
@@ -443,17 +475,18 @@ export default function BallotClient({
                       type="button"
                       role="radio"
                       aria-checked={isSelected}
+                      disabled={hasNoStations}
                       onClick={() => {
                         setErrorMessage(null);
                         setSelectedCandidateId(candidate.candidate_id);
                       }}
-                      className={`flex cursor-pointer items-center gap-3.5 rounded-lg border p-4 text-left transition-colors ${
+                      className={`flex cursor-pointer items-center gap-3.5 rounded-lg border p-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                         isSelected
-                          ? "border-[#10B981] bg-[#052E16]/50"
-                          : "border-[#1F2E26] bg-[#090D0B] hover:border-[#10B981]/50"
+                          ? "border-[var(--primary)] bg-[var(--primary)]/10"
+                          : "border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]/50"
                       }`}
                     >
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#1F2E26] bg-[#111814] p-1">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)] p-1">
                         {candidate.election_symbol?.image_url ? (
                           <Image
                             unoptimized
@@ -465,21 +498,21 @@ export default function BallotClient({
                           />
                         ) : (
                           <ImageIcon
-                            className="h-5 w-5 text-[#6B7280]"
+                            className="h-5 w-5 text-[var(--dim)]"
                             aria-hidden="true"
                           />
                         )}
                       </div>
 
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-[#F3F4F6]">
+                        <p className="truncate text-sm font-semibold text-[var(--foreground)]">
                           {candidate.name}
                         </p>
-                        <p className="truncate text-xs text-[#10B981]">
+                        <p className="truncate text-xs text-[var(--primary)]">
                           {candidate.political_party?.party_name ??
                             "Independent"}
                         </p>
-                        <p className="truncate text-[11px] text-[#6B7280]">
+                        <p className="truncate text-[11px] text-[var(--dim)]">
                           {candidate.region?.region_name ??
                             `Region #${candidate.region_id}`}
                         </p>
@@ -488,8 +521,8 @@ export default function BallotClient({
                       <span
                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
                           isSelected
-                            ? "border-[#22C55E] bg-[#10B981] text-[#090D0B]"
-                            : "border-[#1F2E26]"
+                            ? "border-[var(--primary)] bg-[var(--primary)] text-white"
+                            : "border-[var(--border)]"
                         }`}
                       >
                         {isSelected && (
@@ -505,15 +538,19 @@ export default function BallotClient({
 
           {/* Cast Action */}
           <div className="flex items-center justify-between gap-4">
-            <span className="inline-flex items-center gap-1.5 text-xs text-[#9CA3AF]">
+            <span className="inline-flex items-center gap-1.5 text-xs text-[var(--muted)]">
               <Lock
-                className="h-3.5 w-3.5 text-[#10B981]"
+                className="h-3.5 w-3.5 text-[var(--primary)]"
                 aria-hidden="true"
               />
               <span>
-                {selectedCandidate
-                  ? selectedCandidate.name
-                  : "Select a candidate"}
+                {hasNoStations
+                  ? "No polling station configured for your region"
+                  : hasNoCandidates
+                    ? "No candidates in your constituency"
+                    : selectedCandidate
+                      ? selectedCandidate.name
+                      : "Select a candidate"}
               </span>
             </span>
             <button
@@ -523,7 +560,7 @@ export default function BallotClient({
                 setErrorMessage(null);
                 setConfirmModalOpen(true);
               }}
-              className="cursor-pointer rounded-lg bg-[#10B981] px-5 py-2.5 text-sm font-semibold text-[#090D0B] transition-colors hover:bg-[#22C55E] disabled:cursor-not-allowed disabled:opacity-50"
+              className="cursor-pointer rounded-lg bg-[var(--primary)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Cast Ballot
             </button>

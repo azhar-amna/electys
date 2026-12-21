@@ -154,6 +154,48 @@ async function BallotContent({ searchParams }: BallotPageProps) {
     );
   }
 
+  // Gate 1b: Approved voter must have an assigned electoral region
+  if (voter.region_id === null) {
+    return (
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-14 sm:px-6">
+        <section
+          aria-label="Constituency Not Assigned"
+          className="ems-card p-8 text-center sm:p-10"
+        >
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--warning)]/45 bg-[var(--surface-elevated)] text-[var(--warning)]">
+            <ShieldAlert className="h-7 w-7" aria-hidden="true" />
+          </div>
+
+          <h1 className="mt-4 text-xl font-semibold text-[var(--foreground)]">
+            Constituency Not Assigned
+          </h1>
+
+          <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[var(--muted)]">
+            Your voter record is not linked to an electoral constituency yet.
+            Please contact an election administrator to assign your region.
+          </p>
+
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--primary-hover)]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Dashboard</span>
+            </Link>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-elevated)] px-4 py-2 text-xs font-medium text-[var(--foreground)] hover:border-[var(--primary)]/50"
+            >
+              <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Live Results</span>
+            </Link>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
   // Gate 2: At least one ACTIVE election must exist
   if (activeElections.length === 0) {
     return (
@@ -215,7 +257,8 @@ async function BallotContent({ searchParams }: BallotPageProps) {
       ? requestedElectionId
       : null;
 
-  // Load candidates for all ACTIVE elections + polling stations
+  // Load ONLY candidates and polling stations for the voter's own constituency
+  const voterRegionId = voter.region_id;
   const [candidatesRes, stationsRes] = await Promise.all([
     supabase
       .from("candidate")
@@ -223,10 +266,12 @@ async function BallotContent({ searchParams }: BallotPageProps) {
         "*, political_party(*), election_symbol(*), region(*), election(*)"
       )
       .in("election_id", activeElectionIds)
+      .eq("region_id", voterRegionId)
       .order("candidate_id", { ascending: true }),
     supabase
       .from("polling_station")
       .select("*, region(*)")
+      .eq("region_id", voterRegionId)
       .order("name", { ascending: true }),
   ]);
 
