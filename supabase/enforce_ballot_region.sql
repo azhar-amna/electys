@@ -1,27 +1,20 @@
 -- =============================================================================
--- Electys — Add public.voter.station_id + Harden public.cast_vote
+-- Electys — Add public.voter.station_id + Harden Live public.cast_vote
 -- =============================================================================
--- Run this script in: Supabase Dashboard -> SQL Editor.
---
--- BEFORE RUNNING: Inspect your existing cast_vote signature & body so you
--- preserve your exact parameter types (integer vs bigint), return type, and
--- ballot encryption logic:
---
---   SELECT oid::regprocedure, pg_get_functiondef(oid)
---   FROM pg_proc
---   WHERE pronamespace = 'public'::regnamespace
---     AND proname = 'cast_vote';
---
--- IMPORTANT: If your existing cast_vote uses BIGINT parameters instead of
--- INTEGER, change the parameter types in Section 4 below to match so Postgres
--- replaces the existing function instead of creating an overloaded duplicate.
+-- Tailored directly to your live cast_vote(integer, integer, integer) function:
+--   • Preserves your exact pgp_sym_encrypt JSON ballot encryption & ON CONFLICT
+--     tally upsert.
+--   • Adds public.voter.station_id (FK -> public.polling_station) + index.
+--   • Guarantees unique (election_id, voter_id) on public.election_turnout.
+--   • Adds strict region_id & saved station_id assertions inside cast_vote.
+--   • Reloads the PostgREST schema cache so the Next.js app sees station_id
+--     immediately.
 -- =============================================================================
 
 BEGIN;
 
 -- -----------------------------------------------------------------------------
 -- 1. Add station_id (FK -> public.polling_station) to public.voter (idempotent)
---    Dynamically matches the exact integer/bigint type of polling_station.station_id.
 -- -----------------------------------------------------------------------------
 DO $$
 DECLARE
@@ -49,20 +42,19 @@ BEGIN
 END;
 $$;
 
--- Index the foreign key for fast joins & lookups
 CREATE INDEX IF NOT EXISTS idx_voter_station_id
   ON public.voter (station_id);
 
 -- -----------------------------------------------------------------------------
--- 2. Guarantee one-vote-per-election at the constraint level (double-vote guard)
+-- 2. Guarantee one-vote-per-election at the DB constraint level (idempotent)
 -- -----------------------------------------------------------------------------
 CREATE UNIQUE INDEX IF NOT EXISTS uq_election_turnout_election_voter
   ON public.election_turnout (election_id, voter_id);
 
 -- -----------------------------------------------------------------------------
--- 3. Optional: Backfill seeded/existing voters that have region_id but no
---    station_id yet (assigns the first station in their constituency).
---    Comment this block out if you prefer existing voters to re-pick their booth.
+-- 3. Optional: Backfill existing completed voters that have region_id but no
+--    station_id yet (assigns the first polling station in their region).
+--    Comment out this UPDATE if you want existing voters to pick manually.
 -- -----------------------------------------------------------------------------
 UPDATE public.voter v
 SET station_id = (
@@ -74,19 +66,12 @@ SET station_id = (
 )
 WHERE v.region_id IS NOT NULL
   AND v.station_id IS NULL
-  AND v.profile_completed = true;
+  AND v.profile_completed = TRUE;
 
 -- -----------------------------------------------------------------------------
--- 4. Hardened public.cast_vote RPC:
---    • Requires authenticated user (auth.uid())
---    • Locks voter row (FOR UPDATE) to prevent concurrent double-voting
---    • Enforces profile_completed = true AND approval_status = 'APPROVED'
---    • Enforces election status = 'ACTIVE' (rejects DRAFT & CLOSED)
---    • Enforces candidate.region_id = voter.region_id (and election_id match)
---    • Enforces p_station_id = voter.station_id AND station.region_id = voter.region_id
---    • Prevents double-voting via election_turnout check + unique index (23505)
---    • Records detached encrypted BYTEA ballot (NO voter_id -> ballot secrecy)
---    • Atomically increments public.result (triggers Realtime on '/')
+-- 4. Update public.cast_vote (preserving your exact pgp_sym_encrypt & upsert,
+--    now enforcing voter.region_id, voter.station_id, candidate.region_id, and
+--    polling_station.region_id)
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.cast_vote(
   p_election_id  integer,
@@ -96,151 +81,136 @@ CREATE OR REPLACE FUNCTION public.cast_vote(
 RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = ''
-AS $$
+SET search_path TO 'public', 'extensions'
+AS $function$
 DECLARE
-  v_auth_uid            uuid;
-  v_voter               record;
-  v_election_status     text;
-  v_candidate_region_id integer;
-  v_station_region_id   integer;
-  v_encrypted_ballot    bytea;
+    v_uid                 UUID := auth.uid();
+    v_voter_id            INTEGER;
+    v_voter_region_id     INTEGER;
+    v_voter_station_id    INTEGER;
+    v_status              VARCHAR(20);
+    v_completed           BOOLEAN;
+    v_elec_stat           VARCHAR(30);
+    v_candidate_region_id INTEGER;
+    v_station_region_id   INTEGER;
+    v_ballot_key          TEXT := 'STRONG_BALLOT_ENCRYPTION_KEY';
+    v_payload             TEXT;
+    v_cipher              BYTEA;
 BEGIN
-  -- 1. Require an authenticated Supabase user
-  v_auth_uid := auth.uid();
-  IF v_auth_uid IS NULL THEN
-    RAISE EXCEPTION 'Authentication required to cast a ballot.'
-      USING ERRCODE = '42501';
-  END IF;
+    IF v_uid IS NULL THEN
+        RAISE EXCEPTION 'Authentication required to cast a vote.';
+    END IF;
 
-  -- 2. Load & lock the voter row (prevents concurrent double-vote races)
-  SELECT
-    voter_id,
-    region_id,
-    station_id,
-    profile_completed,
-    approval_status
-  INTO v_voter
-  FROM public.voter
-  WHERE auth_user_id = v_auth_uid
-  FOR UPDATE;
+    -- Lock voter row to prevent concurrent double-voting
+    SELECT voter_id, region_id, station_id, approval_status, profile_completed
+    INTO v_voter_id, v_voter_region_id, v_voter_station_id, v_status, v_completed
+    FROM public.voter
+    WHERE auth_user_id = v_uid
+    FOR UPDATE;
 
-  IF NOT FOUND THEN
-    RAISE EXCEPTION 'Voter record not found.'
-      USING ERRCODE = '42501';
-  END IF;
+    IF v_voter_id IS NULL THEN
+        RAISE EXCEPTION 'Voter record not found.';
+    END IF;
 
-  IF v_voter.profile_completed IS NOT TRUE
-     OR v_voter.approval_status::text <> 'APPROVED' THEN
-    RAISE EXCEPTION 'Only approved voters with completed profiles may vote.'
-      USING ERRCODE = '42501';
-  END IF;
+    IF NOT v_completed THEN
+        RAISE EXCEPTION 'Please complete your voter profile before voting.';
+    END IF;
 
-  IF v_voter.region_id IS NULL THEN
-    RAISE EXCEPTION 'Your voter profile is not assigned to an electoral constituency.'
-      USING ERRCODE = 'P0001';
-  END IF;
+    IF v_status <> 'APPROVED' THEN
+        RAISE EXCEPTION 'Your voter account is currently % and not approved to vote.', v_status;
+    END IF;
 
-  IF v_voter.station_id IS NULL THEN
-    RAISE EXCEPTION 'Please complete your profile and select a polling station before voting.'
-      USING ERRCODE = 'P0001';
-  END IF;
+    IF v_voter_region_id IS NULL THEN
+        RAISE EXCEPTION 'Your voter profile is not assigned to an electoral constituency.';
+    END IF;
 
-  -- 3. Verify the election exists and is ACTIVE (rejects DRAFT and CLOSED)
-  SELECT e.status::text
-  INTO v_election_status
-  FROM public.election e
-  WHERE e.election_id = p_election_id;
+    IF v_voter_station_id IS NULL THEN
+        RAISE EXCEPTION 'Please complete your voter profile and select a polling station before voting.';
+    END IF;
 
-  IF NOT FOUND OR v_election_status <> 'ACTIVE' THEN
-    RAISE EXCEPTION 'This election is not currently open for voting.'
-      USING ERRCODE = 'P0001';
-  END IF;
+    -- Reject votes when election is not ACTIVE (blocks DRAFT and CLOSED)
+    SELECT status INTO v_elec_stat
+    FROM public.election
+    WHERE election_id = p_election_id;
 
-  -- 4. Verify candidate exists in this election AND matches voter's constituency
-  SELECT c.region_id
-  INTO v_candidate_region_id
-  FROM public.candidate c
-  WHERE c.candidate_id = p_candidate_id
-    AND c.election_id  = p_election_id;
+    IF v_elec_stat IS NULL OR v_elec_stat <> 'ACTIVE' THEN
+        RAISE EXCEPTION 'This election is not currently ACTIVE.';
+    END IF;
 
-  IF NOT FOUND THEN
-    RAISE EXCEPTION 'Selected candidate is not contesting in this election.'
-      USING ERRCODE = 'P0001';
-  END IF;
+    -- Assert candidate belongs to this election AND the voter's constituency
+    SELECT region_id
+    INTO v_candidate_region_id
+    FROM public.candidate
+    WHERE candidate_id = p_candidate_id
+      AND election_id = p_election_id;
 
-  IF v_candidate_region_id IS DISTINCT FROM v_voter.region_id THEN
-    RAISE EXCEPTION 'You can only vote for a candidate in your assigned constituency.'
-      USING ERRCODE = 'P0001';
-  END IF;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Selected candidate does not belong to this election.';
+    END IF;
 
-  -- 5. Verify polling station matches the voter's saved station AND constituency
-  IF p_station_id IS DISTINCT FROM v_voter.station_id THEN
-    RAISE EXCEPTION 'You can only vote at your assigned polling station.'
-      USING ERRCODE = 'P0001';
-  END IF;
+    IF v_candidate_region_id IS DISTINCT FROM v_voter_region_id THEN
+        RAISE EXCEPTION 'You can only vote for a candidate in your assigned constituency.';
+    END IF;
 
-  SELECT ps.region_id
-  INTO v_station_region_id
-  FROM public.polling_station ps
-  WHERE ps.station_id = p_station_id;
+    -- Assert polling station matches voter's saved station AND constituency
+    IF p_station_id IS DISTINCT FROM v_voter_station_id THEN
+        RAISE EXCEPTION 'You can only vote at your assigned polling station.';
+    END IF;
 
-  IF NOT FOUND OR v_station_region_id IS DISTINCT FROM v_voter.region_id THEN
-    RAISE EXCEPTION 'Assigned polling station does not belong to your constituency.'
-      USING ERRCODE = 'P0001';
-  END IF;
+    SELECT region_id
+    INTO v_station_region_id
+    FROM public.polling_station
+    WHERE station_id = p_station_id;
 
-  -- 6. Prevent double voting in this election (also enforced by unique index)
-  IF EXISTS (
-    SELECT 1
-    FROM public.election_turnout et
-    WHERE et.election_id = p_election_id
-      AND et.voter_id    = v_voter.voter_id
-  ) THEN
-    RAISE EXCEPTION 'You have already voted in this election.'
-      USING ERRCODE = '23505';
-  END IF;
+    IF NOT FOUND OR v_station_region_id IS DISTINCT FROM v_voter_region_id THEN
+        RAISE EXCEPTION 'Assigned polling station does not belong to your constituency.';
+    END IF;
 
-  -- 7. Record anonymous participation (turnout) separately from the ballot
-  INSERT INTO public.election_turnout (election_id, voter_id)
-  VALUES (p_election_id, v_voter.voter_id);
+    -- 1. Enforce one vote per voter per election via turnout record
+    IF EXISTS (
+        SELECT 1
+        FROM public.election_turnout
+        WHERE election_id = p_election_id
+          AND voter_id = v_voter_id
+    ) THEN
+        RAISE EXCEPTION 'You have already voted in this election.'
+            USING ERRCODE = '23505';
+    END IF;
 
-  UPDATE public.voter
-  SET has_voted  = true,
-      updated_at = now()
-  WHERE voter_id = v_voter.voter_id;
+    INSERT INTO public.election_turnout (election_id, voter_id)
+    VALUES (p_election_id, v_voter_id);
 
-  -- 8. Store detached encrypted ballot (NO voter_id column -> ballot secrecy)
-  --    (If your existing cast_vote uses pgp_sym_encrypt, keep your existing call here.)
-  v_encrypted_ballot := pg_catalog.sha256(
-    pg_catalog.convert_to(
-      p_election_id::text || ':' || p_candidate_id::text || ':' || pg_catalog.gen_random_uuid()::text,
-      'UTF8'
-    )
-  );
+    -- 2. Encrypt ballot payload (no voter_id stored on ballot)
+    v_payload := json_build_object(
+        'election_id', p_election_id,
+        'candidate_id', p_candidate_id,
+        'station_id', p_station_id,
+        'nonce', gen_random_uuid()
+    )::TEXT;
 
-  INSERT INTO public.vote (election_id, station_id, encrypted_ballot)
-  VALUES (p_election_id, p_station_id, v_encrypted_ballot);
+    v_cipher := pgp_sym_encrypt(v_payload, v_ballot_key);
 
-  -- 9. Atomically increment public.result (triggers Supabase Realtime on '/')
-  UPDATE public.result
-  SET total_votes = total_votes + 1
-  WHERE election_id  = p_election_id
-    AND candidate_id = p_candidate_id
-    AND station_id   = p_station_id;
+    INSERT INTO public.vote (election_id, station_id, encrypted_ballot)
+    VALUES (p_election_id, p_station_id, v_cipher);
 
-  IF NOT FOUND THEN
+    -- 3. Mark voter as having voted and increment live result tally
+    UPDATE public.voter
+    SET has_voted = TRUE,
+        updated_at = NOW()
+    WHERE voter_id = v_voter_id;
+
     INSERT INTO public.result (election_id, candidate_id, station_id, total_votes)
-    VALUES (p_election_id, p_candidate_id, p_station_id, 1);
-  END IF;
+    VALUES (p_election_id, p_candidate_id, p_station_id, 1)
+    ON CONFLICT (election_id, candidate_id, station_id)
+    DO UPDATE SET total_votes = public.result.total_votes + 1;
 END;
-$$;
+$function$;
 
--- Least-privilege execution grant: authenticated users only (never anon/public)
+-- Least-privilege grant: authenticated users only (never anon/public)
 REVOKE ALL ON FUNCTION public.cast_vote(integer, integer, integer) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.cast_vote(integer, integer, integer) TO authenticated;
 
 COMMIT;
 
--- Tell Supabase PostgREST to pick up the new voter.station_id column & FK right away
+-- Reload PostgREST schema cache so voter.station_id is available immediately
 NOTIFY pgrst, 'reload schema';
