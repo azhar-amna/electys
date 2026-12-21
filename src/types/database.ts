@@ -26,6 +26,7 @@ export type UserRole = "admin" | "voter";
 export interface Region {
   region_id: number;
   region_name: string;
+  province: string | null;
   location: string | null;
   type: string | null;
 }
@@ -156,7 +157,7 @@ type MakeOptional<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
 
 export type RegionInsert = MakeOptional<
   AsRecord<Region>,
-  "region_id" | "location" | "type"
+  "region_id" | "province" | "location" | "type"
 >;
 export type RegionUpdate = Partial<AsRecord<Region>>;
 

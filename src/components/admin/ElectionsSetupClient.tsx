@@ -23,6 +23,7 @@ import {
   getAllowedSymbolExtension,
   isValidIsoDate,
   parsePositiveInt,
+  PROVINCE_OPTIONS,
 } from "@/lib/validation";
 import type {
   Election,
@@ -118,6 +119,7 @@ export default function ElectionsSetupClient({
 
   // Region form state
   const [regionName, setRegionName] = useState("");
+  const [regionProvince, setRegionProvince] = useState("");
   const [regionLocation, setRegionLocation] = useState("");
   const [regionType, setRegionType] = useState("");
   const [isCreatingRegion, setIsCreatingRegion] = useState(false);
@@ -290,10 +292,15 @@ export default function ElectionsSetupClient({
     clearFeedback();
 
     const trimmedName = regionName.trim();
+    const trimmedProvince = regionProvince.trim();
     const trimmedLocation = regionLocation.trim();
     const trimmedType = regionType.trim();
     if (!trimmedName || trimmedName.length > 120) {
       setErrorMessage("Enter a valid region name (1–120 characters).");
+      return;
+    }
+    if (!trimmedProvince || trimmedProvince.length > 80) {
+      setErrorMessage("Please select a province for this electoral region.");
       return;
     }
     if (trimmedLocation.length > 200 || trimmedType.length > 80) {
@@ -309,8 +316,9 @@ export default function ElectionsSetupClient({
         .from("region")
         .insert({
           region_name: trimmedName,
-          location: regionLocation.trim() || null,
-          type: regionType.trim() || null,
+          province: trimmedProvince,
+          location: trimmedLocation || null,
+          type: trimmedType || null,
         })
         .select("*")
         .single();
@@ -329,6 +337,7 @@ export default function ElectionsSetupClient({
       }
 
       setRegionName("");
+      setRegionProvince("");
       setRegionLocation("");
       setRegionType("");
       setSuccessMessage(`Region "${trimmedName}" added.`);
@@ -1053,6 +1062,31 @@ export default function ElectionsSetupClient({
 
               <div className="space-y-1.5">
                 <label
+                  htmlFor="region-province"
+                  className="block text-xs font-medium text-[#F3F4F6]"
+                >
+                  Province <span className="text-[#EF4444]">*</span>
+                </label>
+                <select
+                  id="region-province"
+                  required
+                  value={regionProvince}
+                  onChange={(e) => setRegionProvince(e.target.value)}
+                  className="w-full rounded-lg border border-[#1F2E26] bg-[#090D0B] px-3 py-2.5 text-sm text-[#F3F4F6] focus:border-[#10B981] focus:outline-none"
+                >
+                  <option value="" disabled>
+                    Select province
+                  </option>
+                  {PROVINCE_OPTIONS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
                   htmlFor="region-location"
                   className="block text-xs font-medium text-[#F3F4F6]"
                 >
@@ -1140,6 +1174,7 @@ export default function ElectionsSetupClient({
                   <thead className="border-b border-[#1F2E26] bg-[#090D0B] font-mono text-[11px] text-[#9CA3AF] uppercase">
                     <tr>
                       <th className="px-4 py-3">Region</th>
+                      <th className="px-4 py-3">Province</th>
                       <th className="px-4 py-3">Location</th>
                       <th className="px-4 py-3">Type</th>
                       <th className="px-4 py-3 text-right">Actions</th>
@@ -1155,6 +1190,11 @@ export default function ElectionsSetupClient({
                         <tr key={region.region_id} className="hover:bg-[#161F1A]/50">
                           <td className="px-4 py-3 font-medium text-[#F3F4F6]">
                             {region.region_name}
+                          </td>
+                          <td className="px-4 py-3 text-xs text-[#F3F4F6]">
+                            {region.province ?? (
+                              <span className="text-[#6B7280]">Unassigned</span>
+                            )}
                           </td>
                           <td className="px-4 py-3 text-[#9CA3AF]">
                             {region.location ?? "—"}

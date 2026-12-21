@@ -29,6 +29,7 @@ import {
   isValidPastDate,
   isValidPhone,
   parsePositiveInt,
+  PROVINCE_OPTIONS,
 } from "@/lib/validation";
 import type {
   ApprovalStatus,
@@ -48,16 +49,6 @@ interface VotersClientProps {
 }
 
 const GENDER_OPTIONS = ["Male", "Female", "Other"] as const;
-
-const PROVINCE_SUGGESTIONS = [
-  "Punjab",
-  "Sindh",
-  "Khyber Pakhtunkhwa",
-  "Balochistan",
-  "Islamabad Capital Territory",
-  "Gilgit-Baltistan",
-  "Azad Jammu & Kashmir",
-] as const;
 
 const QUICK_REJECTION_REASONS = [
   "CNIC does not match the provided full name.",
@@ -176,6 +167,14 @@ export default function VotersClient({
   const [newApprovalStatus, setNewApprovalStatus] =
     useState<ApprovalStatus>("APPROVED");
   const [newProfileCompleted, setNewProfileCompleted] = useState(true);
+
+  const availableNewRegions = useMemo(() => {
+    const normalizedProvince = newProvince.trim().toLowerCase();
+    if (!normalizedProvince) return [];
+    return regions.filter(
+      (r) => (r.province ?? "").trim().toLowerCase() === normalizedProvince
+    );
+  }, [newProvince, regions]);
 
   const availableNewStations = useMemo(() => {
     const parsedRegion = parsePositiveInt(newRegionId);
@@ -476,6 +475,16 @@ export default function VotersClient({
     const parsedRegionId = newRegionId ? parsePositiveInt(newRegionId) : null;
     if (newRegionId && parsedRegionId === null) {
       setModalError("Invalid electoral region selected.");
+      return;
+    }
+    if (
+      parsedRegionId !== null &&
+      (!trimmedProvince ||
+        !availableNewRegions.some((r) => r.region_id === parsedRegionId))
+    ) {
+      setModalError(
+        "Selected electoral region must belong to the chosen province."
+      );
       return;
     }
 
@@ -1617,20 +1626,23 @@ export default function VotersClient({
                   >
                     Province
                   </label>
-                  <input
+                  <select
                     id="add-voter-province"
-                    type="text"
-                    list="admin-voter-provinces"
                     value={newProvince}
-                    onChange={(e) => setNewProvince(e.target.value)}
-                    placeholder="e.g. Punjab"
-                    className="w-full rounded-lg border border-[#1F2E26] bg-[#090D0B] px-3 py-2.5 text-sm text-[#F3F4F6] placeholder-[#6B7280] focus:border-[#10B981] focus:outline-none"
-                  />
-                  <datalist id="admin-voter-provinces">
-                    {PROVINCE_SUGGESTIONS.map((item) => (
-                      <option key={item} value={item} />
+                    onChange={(e) => {
+                      setNewProvince(e.target.value);
+                      setNewRegionId("");
+                      setNewStationId("");
+                    }}
+                    className="w-full rounded-lg border border-[#1F2E26] bg-[#090D0B] px-3 py-2.5 text-sm text-[#F3F4F6] focus:border-[#10B981] focus:outline-none"
+                  >
+                    <option value="">Select province</option>
+                    {PROVINCE_OPTIONS.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
                     ))}
-                  </datalist>
+                  </select>
                 </div>
 
                 {/* District */}
@@ -1651,7 +1663,7 @@ export default function VotersClient({
                   />
                 </div>
 
-                {/* Electoral Region */}
+                {/* Electoral Region (filtered by chosen Province) */}
                 <div className="space-y-1.5">
                   <label
                     htmlFor="add-voter-region"
@@ -1661,15 +1673,22 @@ export default function VotersClient({
                   </label>
                   <select
                     id="add-voter-region"
+                    disabled={!newProvince || availableNewRegions.length === 0}
                     value={newRegionId}
                     onChange={(e) => {
                       setNewRegionId(e.target.value);
                       setNewStationId("");
                     }}
-                    className="w-full rounded-lg border border-[#1F2E26] bg-[#090D0B] px-3 py-2.5 text-sm text-[#F3F4F6] focus:border-[#10B981] focus:outline-none"
+                    className="w-full rounded-lg border border-[#1F2E26] bg-[#090D0B] px-3 py-2.5 text-sm text-[#F3F4F6] focus:border-[#10B981] focus:outline-none disabled:opacity-60"
                   >
-                    <option value="">Unassigned</option>
-                    {regions.map((region) => (
+                    <option value="">
+                      {!newProvince
+                        ? "Select a province first"
+                        : availableNewRegions.length === 0
+                          ? "No regions in this province"
+                          : "Unassigned"}
+                    </option>
+                    {availableNewRegions.map((region) => (
                       <option
                         key={region.region_id}
                         value={String(region.region_id)}

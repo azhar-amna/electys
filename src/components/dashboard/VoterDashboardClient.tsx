@@ -19,6 +19,7 @@ import {
   isValidPastDate,
   isValidPhone,
   parsePositiveInt,
+  PROVINCE_OPTIONS,
   sanitizePublicError,
 } from "@/lib/validation";
 import type {
@@ -42,15 +43,6 @@ interface VoterDashboardClientProps {
 
 const GENDER_OPTIONS = ["Male", "Female", "Other"] as const;
 
-const PROVINCE_SUGGESTIONS = [
-  "Punjab",
-  "Sindh",
-  "Khyber Pakhtunkhwa",
-  "Balochistan",
-  "Islamabad Capital Territory",
-  "Gilgit-Baltistan",
-  "Azad Jammu & Kashmir",
-] as const;
 function getLatestEligibleDob(): string {
   const date = new Date();
   date.setHours(0, 0, 0, 0);
@@ -147,6 +139,14 @@ export default function VoterDashboardClient({
     hasValidSavedStation;
 
   const canEditProfile = isProfileIncomplete || isRejected;
+
+  const availableRegionsForForm = useMemo(() => {
+    const normalizedProvince = province.trim().toLowerCase();
+    if (!normalizedProvince) return [];
+    return regions.filter(
+      (r) => (r.province ?? "").trim().toLowerCase() === normalizedProvince
+    );
+  }, [province, regions]);
 
   const availableStationsForForm = useMemo(() => {
     const parsedRegion = parsePositiveInt(regionId);
@@ -296,6 +296,15 @@ export default function VoterDashboardClient({
     ) {
       setFormError(
         "All profile fields, including region and polling station, are required."
+      );
+      return;
+    }
+
+    if (
+      !availableRegionsForForm.some((r) => r.region_id === parsedRegionId)
+    ) {
+      setFormError(
+        "Selected electoral region does not belong to the chosen province."
       );
       return;
     }
@@ -741,20 +750,30 @@ export default function VoterDashboardClient({
                 >
                   Province
                 </label>
-                <input
+                <select
                   id="voter-province"
-                  type="text"
-                  list="ems-province-suggestions"
                   required
                   value={province}
-                  onChange={(e) => setProvince(e.target.value)}
+                  onChange={(e) => {
+                    setProvince(e.target.value);
+                    setRegionId("");
+                    setStationId("");
+                  }}
                   className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-none"
-                />
-                <datalist id="ems-province-suggestions">
-                  {PROVINCE_SUGGESTIONS.map((item) => (
-                    <option key={item} value={item} />
+                >
+                  <option value="" disabled>
+                    Select province
+                  </option>
+                  {PROVINCE_OPTIONS.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
                   ))}
-                </datalist>
+                  {province &&
+                    !PROVINCE_OPTIONS.includes(
+                      province as (typeof PROVINCE_OPTIONS)[number]
+                    ) && <option value={province}>{province}</option>}
+                </select>
               </div>
 
               <div className="space-y-1.5">
@@ -784,7 +803,7 @@ export default function VoterDashboardClient({
                 <select
                   id="voter-region"
                   required
-                  disabled={regions.length === 0}
+                  disabled={!province || availableRegionsForForm.length === 0}
                   value={regionId}
                   onChange={(e) => {
                     setRegionId(e.target.value);
@@ -793,9 +812,13 @@ export default function VoterDashboardClient({
                   className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-none disabled:opacity-60"
                 >
                   <option value="" disabled>
-                    {regions.length === 0 ? "No regions available" : "Select"}
+                    {!province
+                      ? "Select a province first"
+                      : availableRegionsForForm.length === 0
+                        ? "No regions available in this province"
+                        : "Select region"}
                   </option>
-                  {regions.map((region) => (
+                  {availableRegionsForForm.map((region) => (
                     <option
                       key={region.region_id}
                       value={String(region.region_id)}
@@ -846,6 +869,7 @@ export default function VoterDashboardClient({
                 disabled={
                   isSubmitting ||
                   regions.length === 0 ||
+                  availableRegionsForForm.length === 0 ||
                   availableStationsForForm.length === 0
                 }
                 className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--primary-hover)] disabled:opacity-60"

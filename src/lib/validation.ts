@@ -3,6 +3,16 @@ export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const PHONE_PATTERN = /^[+\d][\d\s()-]{6,19}$/;
 export const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
+export const PROVINCE_OPTIONS = [
+  "Punjab",
+  "Sindh",
+  "Khyber Pakhtunkhwa",
+  "Balochistan",
+  "Islamabad Capital Territory",
+  "Gilgit-Baltistan",
+  "Azad Jammu & Kashmir",
+] as const;
+
 export const ALLOWED_SYMBOL_MIME_TYPES = {
   "image/png": "png",
   "image/jpeg": "jpg",
