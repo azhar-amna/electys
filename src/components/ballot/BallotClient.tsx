@@ -21,7 +21,6 @@ import { parsePositiveInt, sanitizePublicError } from "@/lib/validation";
 import type {
   CandidateWithRelations,
   Election,
-  PollingStationWithRegion,
   VoterWithRegion,
 } from "@/types/database";
 
@@ -31,7 +30,6 @@ interface BallotClientProps {
   initialVotedElectionIds: number[];
   initialSelectedElectionId: number | null;
   candidates: CandidateWithRelations[];
-  pollingStations: PollingStationWithRegion[];
 }
 
 export default function BallotClient({
@@ -40,7 +38,6 @@ export default function BallotClient({
   initialVotedElectionIds,
   initialSelectedElectionId,
   candidates,
-  pollingStations,
 }: BallotClientProps) {
   const router = useRouter();
 
@@ -64,22 +61,21 @@ export default function BallotClient({
       : activeElections[0].election_id;
   });
 
-  // Strictly scope polling stations to the voter's own constituency
-  const regionStations = useMemo(
-    () =>
-      voter.region_id === null
-        ? []
-        : pollingStations.filter((s) => s.region_id === voter.region_id),
-    [pollingStations, voter.region_id]
-  );
+  // Voter's saved polling station from their profile (must belong to their constituency)
+  const savedStation = useMemo(() => {
+    const station = voter.polling_station ?? null;
+    if (
+      !station ||
+      voter.region_id === null ||
+      voter.station_id === null ||
+      station.station_id !== voter.station_id ||
+      station.region_id !== voter.region_id
+    ) {
+      return null;
+    }
+    return station;
+  }, [voter.polling_station, voter.region_id, voter.station_id]);
 
-  const defaultStationId = useMemo(() => {
-    if (regionStations[0]) return String(regionStations[0].station_id);
-    return "";
-  }, [regionStations]);
-
-  const [selectedStationId, setSelectedStationId] =
-    useState<string>(defaultStationId);
   const [selectedCandidateId, setSelectedCandidateId] = useState<number | null>(
     null
   );
@@ -138,15 +134,7 @@ export default function BallotClient({
     [displayedCandidates, selectedCandidateId]
   );
 
-  const selectedStation = useMemo(() => {
-    if (regionStations.length === 1) return regionStations[0];
-    return (
-      regionStations.find((s) => String(s.station_id) === selectedStationId) ??
-      null
-    );
-  }, [regionStations, selectedStationId]);
-
-  const hasNoStations = regionStations.length === 0;
+  const hasNoSavedStation = savedStation === null;
   const hasNoCandidates = displayedCandidates.length === 0;
 
   function handleSelectElection(electionId: number) {
@@ -163,15 +151,19 @@ export default function BallotClient({
   }
 
   async function handleConfirmCastVote() {
-    if (!selectedCandidate || !selectedStation) {
-      setErrorMessage("Select a polling station and candidate.");
+    if (!selectedCandidate || !savedStation) {
+      setErrorMessage(
+        !savedStation
+          ? "Complete your voter profile to select a polling station before voting."
+          : "Select a candidate."
+      );
       return;
     }
 
     if (
       voter.region_id === null ||
       selectedCandidate.region_id !== voter.region_id ||
-      selectedStation.region_id !== voter.region_id
+      savedStation.region_id !== voter.region_id
     ) {
       setErrorMessage(
         "You can only vote for a candidate and polling station in your assigned constituency."
@@ -182,7 +174,7 @@ export default function BallotClient({
 
     const electionId = parsePositiveInt(selectedElection.election_id);
     const candidateId = parsePositiveInt(selectedCandidate.candidate_id);
-    const stationId = parsePositiveInt(selectedStation.station_id);
+    const stationId = parsePositiveInt(savedStation.station_id);
 
     if (electionId === null || candidateId === null || stationId === null) {
       setErrorMessage("Invalid ballot selection.");
@@ -214,9 +206,13 @@ export default function BallotClient({
           router.refresh();
           return;
         }
-        if (lower.includes("region") || lower.includes("constituency")) {
+        if (
+          lower.includes("region") ||
+          lower.includes("constituency") ||
+          lower.includes("polling station")
+        ) {
           setErrorMessage(
-            "You can only vote for a candidate and polling station in your assigned constituency."
+            "You can only vote for a candidate at your assigned polling station in your constituency."
           );
           setConfirmModalOpen(false);
           return;
@@ -242,9 +238,8 @@ export default function BallotClient({
 
   const canOpenConfirm =
     !hasVotedInSelectedElection &&
-    !hasNoStations &&
+    !hasNoSavedStation &&
     !hasNoCandidates &&
-    Boolean(selectedStation) &&
     Boolean(selectedCandidate) &&
     !isCasting;
 
@@ -355,7 +350,7 @@ export default function BallotClient({
               </p>
             </div>
 
-            {regionStations.length === 1 ? (
+            {savedStation && (
               <div
                 aria-label="Assigned polling station"
                 className="inline-flex max-w-full items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs"
@@ -366,58 +361,40 @@ export default function BallotClient({
                 />
                 <div className="min-w-0">
                   <p className="truncate font-semibold text-[var(--foreground)]">
-                    {regionStations[0].name}
+                    {savedStation.name}
                   </p>
-                  {regionStations[0].location && (
+                  {savedStation.location && (
                     <p className="truncate text-[11px] text-[var(--muted)]">
-                      {regionStations[0].location}
+                      {savedStation.location}
                     </p>
                   )}
                 </div>
               </div>
-            ) : regionStations.length >= 2 ? (
-              <div className="w-full sm:w-80">
-                <label
-                  htmlFor="ballot-station-select"
-                  className="mb-1 block text-[11px] font-medium text-[var(--muted)]"
-                >
-                  Polling Station ({voter.region?.region_name ?? "Your Constituency"})
-                </label>
-                <select
-                  id="ballot-station-select"
-                  value={selectedStationId}
-                  onChange={(e) => setSelectedStationId(e.target.value)}
-                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-none"
-                >
-                  {regionStations.map((station) => (
-                    <option
-                      key={station.station_id}
-                      value={String(station.station_id)}
-                    >
-                      {station.name}
-                      {station.location ? ` — ${station.location}` : ""}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            ) : null}
+            )}
           </div>
 
-          {hasNoStations && (
+          {hasNoSavedStation && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-lg border border-[var(--warning)]/45 bg-[var(--surface-elevated)] px-4 py-3 text-xs text-[var(--warning)]"
+              className="flex flex-col justify-between gap-3 rounded-lg border border-[var(--warning)]/45 bg-[var(--surface-elevated)] px-4 py-3 text-xs text-[var(--warning)] sm:flex-row sm:items-center"
             >
-              <AlertTriangle
-                className="mt-0.5 h-4 w-4 shrink-0"
-                aria-hidden="true"
-              />
-              <span>
-                No polling stations are configured for your constituency (
-                <strong>{voter.region?.region_name ?? "assigned region"}</strong>
-                ) yet. Voting is disabled until an administrator adds a local
-                polling booth.
+              <span className="inline-flex items-start gap-2.5">
+                <AlertTriangle
+                  className="mt-0.5 h-4 w-4 shrink-0"
+                  aria-hidden="true"
+                />
+                <span>
+                  No polling station is saved on your profile. Please complete
+                  your profile on the dashboard to select your local polling
+                  station before voting.
+                </span>
               </span>
+              <Link
+                href="/dashboard"
+                className="shrink-0 rounded-md bg-[var(--primary)] px-3 py-1.5 text-center font-semibold text-white hover:bg-[var(--primary-hover)]"
+              >
+                Complete Profile
+              </Link>
             </div>
           )}
 
@@ -475,7 +452,7 @@ export default function BallotClient({
                       type="button"
                       role="radio"
                       aria-checked={isSelected}
-                      disabled={hasNoStations}
+                      disabled={hasNoSavedStation}
                       onClick={() => {
                         setErrorMessage(null);
                         setSelectedCandidateId(candidate.candidate_id);
@@ -544,8 +521,8 @@ export default function BallotClient({
                 aria-hidden="true"
               />
               <span>
-                {hasNoStations
-                  ? "No polling station configured for your region"
+                {hasNoSavedStation
+                  ? "Complete your profile to save a polling station"
                   : hasNoCandidates
                     ? "No candidates in your constituency"
                     : selectedCandidate
@@ -569,7 +546,7 @@ export default function BallotClient({
       )}
 
       {/* Confirmation Modal */}
-      {confirmModalOpen && selectedCandidate && selectedStation && (
+      {confirmModalOpen && selectedCandidate && savedStation && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#090D0B]/85 p-4 backdrop-blur-xs"
           onClick={() => {
@@ -612,7 +589,7 @@ export default function BallotClient({
                 {selectedCandidate.political_party?.party_name ?? "Independent"}
               </p>
               <p className="mt-2 text-xs text-[#9CA3AF]">
-                Station: {selectedStation.name}
+                Station: {savedStation.name}
               </p>
             </div>
 

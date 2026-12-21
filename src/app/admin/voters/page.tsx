@@ -17,24 +17,30 @@ async function AdminVotersContent() {
     redirect("/dashboard");
   }
 
-  const [votersRes, regionsRes] = await Promise.all([
+  const [votersRes, regionsRes, stationsRes] = await Promise.all([
     supabase
       .from("voter")
-      .select("*, region(*)")
+      .select("*, region(*), polling_station(*)")
       .order("created_at", { ascending: false }),
     supabase
       .from("region")
       .select("*")
       .order("region_name", { ascending: true }),
+    supabase
+      .from("polling_station")
+      .select("*")
+      .order("name", { ascending: true }),
   ]);
 
-  const firstError = votersRes.error ?? regionsRes.error;
+  const firstError =
+    votersRes.error ?? regionsRes.error ?? stationsRes.error;
 
   return (
     <VotersClient
       adminUserId={user.id}
       initialVoters={votersRes.data ?? []}
       regions={regionsRes.data ?? []}
+      pollingStations={stationsRes.data ?? []}
       loadError={firstError?.message ?? null}
     />
   );

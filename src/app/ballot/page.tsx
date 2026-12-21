@@ -36,7 +36,7 @@ async function BallotContent({ searchParams }: BallotPageProps) {
       searchParams,
       supabase
         .from("voter")
-        .select("*, region(*)")
+        .select("*, region(*), polling_station(*)")
         .eq("auth_user_id", user.id)
         .maybeSingle(),
       supabase
@@ -154,12 +154,19 @@ async function BallotContent({ searchParams }: BallotPageProps) {
     );
   }
 
-  // Gate 1b: Approved voter must have an assigned electoral region
-  if (voter.region_id === null) {
+  // Gate 1b: Approved voter must have both an assigned region and a valid saved polling station
+  const savedStation = voter.polling_station ?? null;
+  const hasValidSavedStation =
+    voter.region_id !== null &&
+    voter.station_id !== null &&
+    savedStation !== null &&
+    savedStation.region_id === voter.region_id;
+
+  if (!hasValidSavedStation) {
     return (
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-14 sm:px-6">
         <section
-          aria-label="Constituency Not Assigned"
+          aria-label="Polling Station Required"
           className="ems-card p-8 text-center sm:p-10"
         >
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[var(--warning)]/45 bg-[var(--surface-elevated)] text-[var(--warning)]">
@@ -167,12 +174,13 @@ async function BallotContent({ searchParams }: BallotPageProps) {
           </div>
 
           <h1 className="mt-4 text-xl font-semibold text-[var(--foreground)]">
-            Constituency Not Assigned
+            Complete Your Profile to Vote
           </h1>
 
           <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[var(--muted)]">
-            Your voter record is not linked to an electoral constituency yet.
-            Please contact an election administrator to assign your region.
+            No polling station is saved on your voter profile yet. Please
+            complete your profile on your dashboard and select your local
+            polling station before casting your ballot.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
@@ -181,7 +189,7 @@ async function BallotContent({ searchParams }: BallotPageProps) {
               className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--primary-hover)]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Dashboard</span>
+              <span>Complete Profile on Dashboard</span>
             </Link>
             <Link
               href="/"
@@ -257,28 +265,21 @@ async function BallotContent({ searchParams }: BallotPageProps) {
       ? requestedElectionId
       : null;
 
-  // Load ONLY candidates and polling stations for the voter's own constituency
-  const voterRegionId = voter.region_id;
-  const [candidatesRes, stationsRes] = await Promise.all([
-    supabase
-      .from("candidate")
-      .select(
-        "*, political_party(*), election_symbol(*), region(*), election(*)"
-      )
-      .in("election_id", activeElectionIds)
-      .eq("region_id", voterRegionId)
-      .order("candidate_id", { ascending: true }),
-    supabase
-      .from("polling_station")
-      .select("*, region(*)")
-      .eq("region_id", voterRegionId)
-      .order("name", { ascending: true }),
-  ]);
+  // Load ONLY candidates for ACTIVE elections in the voter's own constituency
+  const voterRegionId = voter.region_id!;
+  const candidatesRes = await supabase
+    .from("candidate")
+    .select(
+      "*, political_party(*), election_symbol(*), region(*), election(*)"
+    )
+    .in("election_id", activeElectionIds)
+    .eq("region_id", voterRegionId)
+    .order("candidate_id", { ascending: true });
 
-  if (candidatesRes.error || stationsRes.error) {
+  if (candidatesRes.error) {
     const errMsg = sanitizePublicError(
-      candidatesRes.error ?? stationsRes.error,
-      "Unable to load candidates or polling stations."
+      candidatesRes.error,
+      "Unable to load candidates for your constituency."
     );
     return (
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-12 sm:px-6">
@@ -299,7 +300,6 @@ async function BallotContent({ searchParams }: BallotPageProps) {
       initialVotedElectionIds={votedElectionIds}
       initialSelectedElectionId={initialSelectedElectionId}
       candidates={candidatesRes.data ?? []}
-      pollingStations={stationsRes.data ?? []}
     />
   );
 }

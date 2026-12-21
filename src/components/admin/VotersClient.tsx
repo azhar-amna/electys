@@ -32,6 +32,7 @@ import {
 } from "@/lib/validation";
 import type {
   ApprovalStatus,
+  PollingStation,
   Region,
   VoterWithRegion,
 } from "@/types/database";
@@ -42,6 +43,7 @@ interface VotersClientProps {
   adminUserId: string;
   initialVoters: VoterWithRegion[];
   regions: Region[];
+  pollingStations: PollingStation[];
   loadError?: string | null;
 }
 
@@ -97,6 +99,18 @@ function formatRegionLabel(region: Region | null, fallbackId: number | null): st
   return fallbackId ? `Region #${fallbackId}` : "Unassigned";
 }
 
+function formatStationLabel(
+  station: PollingStation | null | undefined,
+  fallbackId: number | null
+): string {
+  if (station) {
+    return station.location
+      ? `${station.name} (${station.location})`
+      : station.name;
+  }
+  return fallbackId ? `Station #${fallbackId}` : "Unassigned";
+}
+
 function ApprovalStatusBadge({ status }: { status: ApprovalStatus }) {
   if (status === "APPROVED") {
     return (
@@ -126,6 +140,7 @@ export default function VotersClient({
   adminUserId,
   initialVoters,
   regions,
+  pollingStations,
   loadError,
 }: VotersClientProps) {
   const router = useRouter();
@@ -157,9 +172,16 @@ export default function VotersClient({
   const [newProvince, setNewProvince] = useState("");
   const [newDistrict, setNewDistrict] = useState("");
   const [newRegionId, setNewRegionId] = useState("");
+  const [newStationId, setNewStationId] = useState("");
   const [newApprovalStatus, setNewApprovalStatus] =
     useState<ApprovalStatus>("APPROVED");
   const [newProfileCompleted, setNewProfileCompleted] = useState(true);
+
+  const availableNewStations = useMemo(() => {
+    const parsedRegion = parsePositiveInt(newRegionId);
+    if (parsedRegion === null) return [];
+    return pollingStations.filter((s) => s.region_id === parsedRegion);
+  }, [newRegionId, pollingStations]);
 
   // Async & feedback state
   const [busyAction, setBusyAction] = useState<string | null>(null);
@@ -261,7 +283,7 @@ export default function VotersClient({
       const supabase = createClient();
       const { data, error } = await supabase
         .from("voter")
-        .select("*, region(*)")
+        .select("*, region(*), polling_station(*)")
         .order("created_at", { ascending: false });
 
       if (error) {
@@ -302,7 +324,7 @@ export default function VotersClient({
           rejection_reason: null,
         })
         .eq("voter_id", voter.voter_id)
-        .select("*, region(*)")
+        .select("*, region(*), polling_station(*)")
         .single();
 
       if (error) {
@@ -358,7 +380,7 @@ export default function VotersClient({
           approved_by: null,
         })
         .eq("voter_id", rejectTarget.voter_id)
-        .select("*, region(*)")
+        .select("*, region(*), polling_station(*)")
         .single();
 
       if (error) {
@@ -397,6 +419,7 @@ export default function VotersClient({
     setNewProvince("");
     setNewDistrict("");
     setNewRegionId("");
+    setNewStationId("");
     setNewApprovalStatus("APPROVED");
     setNewProfileCompleted(true);
     setModalError(null);
@@ -456,6 +479,22 @@ export default function VotersClient({
       return;
     }
 
+    const parsedStationId = newStationId ? parsePositiveInt(newStationId) : null;
+    if (newStationId && parsedStationId === null) {
+      setModalError("Invalid polling station selected.");
+      return;
+    }
+    if (
+      parsedStationId !== null &&
+      (parsedRegionId === null ||
+        !availableNewStations.some((s) => s.station_id === parsedStationId))
+    ) {
+      setModalError(
+        "Selected polling station must belong to the chosen electoral region."
+      );
+      return;
+    }
+
     const isPreApproved = newApprovalStatus === "APPROVED";
 
     setBusyAction("add-voter");
@@ -474,13 +513,14 @@ export default function VotersClient({
           province: newProvince.trim() || null,
           district: newDistrict.trim() || null,
           region_id: parsedRegionId,
+          station_id: parsedStationId,
           profile_completed: newProfileCompleted,
           approval_status: newApprovalStatus,
           approved_at: isPreApproved ? new Date().toISOString() : null,
           approved_by: isPreApproved ? adminUserId : null,
           rejection_reason: null,
         })
-        .select("*, region(*)")
+        .select("*, region(*), polling_station(*)")
         .single();
 
       if (error) {
@@ -737,6 +777,12 @@ export default function VotersClient({
                     voter.region ??
                     regions.find((r) => r.region_id === voter.region_id) ??
                     null;
+                  const voterStation =
+                    voter.polling_station ??
+                    pollingStations.find(
+                      (s) => s.station_id === voter.station_id
+                    ) ??
+                    null;
 
                   return (
                     <tr
@@ -765,10 +811,17 @@ export default function VotersClient({
                       </td>
 
                       <td className="px-4 py-3.5">
-                        <div className="min-w-[140px]">
+                        <div className="min-w-[160px]">
                           <p className="text-xs font-medium text-[#F3F4F6]">
                             {voterRegion?.region_name ?? (
                               <span className="text-[#6B7280]">Unassigned</span>
+                            )}
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-[#10B981]">
+                            {voterStation?.name ?? (
+                              <span className="text-[#6B7280]">
+                                No polling station
+                              </span>
                             )}
                           </p>
                           {(voter.district || voter.province) && (
@@ -1054,6 +1107,26 @@ export default function VotersClient({
                         ) ??
                         null,
                       selectedVoter.region_id
+                    )}
+                  </dd>
+                </div>
+
+                <div className="rounded-lg border border-[#1F2E26] bg-[#090D0B] p-3.5 sm:col-span-2">
+                  <dt className="flex items-center gap-1.5 text-[11px] font-medium text-[#9CA3AF] uppercase">
+                    <MapPin
+                      className="h-3.5 w-3.5 text-[#10B981]"
+                      aria-hidden="true"
+                    />
+                    Assigned Polling Station
+                  </dt>
+                  <dd className="mt-1 text-sm font-medium text-[#F3F4F6]">
+                    {formatStationLabel(
+                      selectedVoter.polling_station ??
+                        pollingStations.find(
+                          (s) => s.station_id === selectedVoter.station_id
+                        ) ??
+                        null,
+                      selectedVoter.station_id
                     )}
                   </dd>
                 </div>
@@ -1589,7 +1662,10 @@ export default function VotersClient({
                   <select
                     id="add-voter-region"
                     value={newRegionId}
-                    onChange={(e) => setNewRegionId(e.target.value)}
+                    onChange={(e) => {
+                      setNewRegionId(e.target.value);
+                      setNewStationId("");
+                    }}
                     className="w-full rounded-lg border border-[#1F2E26] bg-[#090D0B] px-3 py-2.5 text-sm text-[#F3F4F6] focus:border-[#10B981] focus:outline-none"
                   >
                     <option value="">Unassigned</option>
@@ -1599,6 +1675,39 @@ export default function VotersClient({
                         value={String(region.region_id)}
                       >
                         {region.region_name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Polling Station (filtered by chosen Region) */}
+                <div className="space-y-1.5 sm:col-span-2">
+                  <label
+                    htmlFor="add-voter-station"
+                    className="block text-xs font-medium text-[#F3F4F6]"
+                  >
+                    Polling Station
+                  </label>
+                  <select
+                    id="add-voter-station"
+                    disabled={!newRegionId || availableNewStations.length === 0}
+                    value={newStationId}
+                    onChange={(e) => setNewStationId(e.target.value)}
+                    className="w-full rounded-lg border border-[#1F2E26] bg-[#090D0B] px-3 py-2.5 text-sm text-[#F3F4F6] focus:border-[#10B981] focus:outline-none disabled:opacity-60"
+                  >
+                    <option value="">
+                      {!newRegionId
+                        ? "Select a region first"
+                        : availableNewStations.length === 0
+                          ? "No polling stations in this region"
+                          : "Unassigned"}
+                    </option>
+                    {availableNewStations.map((station) => (
+                      <option
+                        key={station.station_id}
+                        value={String(station.station_id)}
+                      >
+                        {formatStationLabel(station, station.station_id)}
                       </option>
                     ))}
                   </select>

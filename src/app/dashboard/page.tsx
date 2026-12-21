@@ -20,24 +20,33 @@ async function DashboardContent() {
     redirect("/admin");
   }
 
-  const [voterResult, regionsResult, activeElectionsResult, votedElectionsResult] =
-    await Promise.all([
-      supabase
-        .from("voter")
-        .select("*, region(*)")
-        .eq("auth_user_id", user.id)
-        .maybeSingle(),
-      supabase
-        .from("region")
-        .select("*")
-        .order("region_name", { ascending: true }),
-      supabase
-        .from("election")
-        .select("election_id, title, start_date, end_date, status")
-        .eq("status", "ACTIVE")
-        .order("start_date", { ascending: false }),
-      supabase.rpc("get_my_voted_elections"),
-    ]);
+  const [
+    voterResult,
+    regionsResult,
+    stationsResult,
+    activeElectionsResult,
+    votedElectionsResult,
+  ] = await Promise.all([
+    supabase
+      .from("voter")
+      .select("*, region(*), polling_station(*)")
+      .eq("auth_user_id", user.id)
+      .maybeSingle(),
+    supabase
+      .from("region")
+      .select("*")
+      .order("region_name", { ascending: true }),
+    supabase
+      .from("polling_station")
+      .select("*")
+      .order("name", { ascending: true }),
+    supabase
+      .from("election")
+      .select("election_id, title, start_date, end_date, status")
+      .eq("status", "ACTIVE")
+      .order("start_date", { ascending: false }),
+    supabase.rpc("get_my_voted_elections"),
+  ]);
 
   if (voterResult.error) {
     return (
@@ -110,17 +119,20 @@ async function DashboardContent() {
         )
       : [];
 
+  const setupError = regionsResult.error ?? stationsResult.error;
+
   return (
     <VoterDashboardClient
       initialVoter={voterResult.data}
       regions={regionsResult.data ?? []}
+      pollingStations={stationsResult.data ?? []}
       activeElections={activeElectionsResult.data ?? []}
       initialVotedElectionIds={votedElectionIds}
       regionsError={
-        regionsResult.error
+        setupError
           ? sanitizePublicError(
-              regionsResult.error,
-              "Unable to load electoral regions."
+              setupError,
+              "Unable to load electoral regions or polling stations."
             )
           : null
       }

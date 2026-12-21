@@ -76,6 +76,7 @@ export interface Voter {
   province: string | null;
   district: string | null;
   region_id: number | null;
+  station_id: number | null;
   profile_completed: boolean;
   approval_status: ApprovalStatus;
   rejection_reason: string | null;
@@ -131,6 +132,7 @@ export interface CastVoteArgs {
 
 export interface VoterWithRegion extends Voter {
   region: Region | null;
+  polling_station?: PollingStation | null;
 }
 
 export interface PollingStationWithRegion extends PollingStation {
@@ -199,6 +201,7 @@ export type VoterInsert = MakeOptional<
   | "province"
   | "district"
   | "region_id"
+  | "station_id"
   | "profile_completed"
   | "approval_status"
   | "rejection_reason"
@@ -301,6 +304,13 @@ export interface Database {
             isOneToOne: false;
             referencedRelation: "region";
             referencedColumns: ["region_id"];
+          },
+          {
+            foreignKeyName: "voter_station_id_fkey";
+            columns: ["station_id"];
+            isOneToOne: false;
+            referencedRelation: "polling_station";
+            referencedColumns: ["station_id"];
           },
         ];
       };

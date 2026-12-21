@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -21,11 +21,17 @@ import {
   parsePositiveInt,
   sanitizePublicError,
 } from "@/lib/validation";
-import type { Election, Region, VoterWithRegion } from "@/types/database";
+import type {
+  Election,
+  PollingStation,
+  Region,
+  VoterWithRegion,
+} from "@/types/database";
 
 interface VoterDashboardClientProps {
   initialVoter: VoterWithRegion;
   regions: Region[];
+  pollingStations: PollingStation[];
   activeElections: Pick<
     Election,
     "election_id" | "title" | "start_date" | "end_date" | "status"
@@ -72,9 +78,16 @@ function formatRegionLabel(region: Region): string {
   return details ? `${region.region_name} (${details})` : region.region_name;
 }
 
+function formatStationLabel(station: PollingStation): string {
+  return station.location
+    ? `${station.name} (${station.location})`
+    : station.name;
+}
+
 export default function VoterDashboardClient({
   initialVoter,
   regions,
+  pollingStations,
   activeElections,
   initialVotedElectionIds,
   regionsError,
@@ -95,25 +108,56 @@ export default function VoterDashboardClient({
   const [regionId, setRegionId] = useState(
     initialVoter.region_id ? String(initialVoter.region_id) : ""
   );
+  const [stationId, setStationId] = useState(
+    initialVoter.station_id ? String(initialVoter.station_id) : ""
+  );
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSavingStation, setIsSavingStation] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
-
-  const isRejected = voter.approval_status === "REJECTED";
-  const isProfileIncomplete = !isRejected && !voter.profile_completed;
-  const isApproved =
-    voter.profile_completed && voter.approval_status === "APPROVED";
-  const isPendingApproval =
-    voter.profile_completed && voter.approval_status === "PENDING";
-
-  const canEditProfile = isProfileIncomplete || isRejected;
 
   const assignedRegion =
     voter.region ??
     regions.find((item) => item.region_id === voter.region_id) ??
     null;
+
+  const assignedStation =
+    voter.polling_station ??
+    pollingStations.find((item) => item.station_id === voter.station_id) ??
+    null;
+
+  const hasValidSavedStation =
+    voter.region_id !== null &&
+    voter.station_id !== null &&
+    assignedStation !== null &&
+    assignedStation.region_id === voter.region_id;
+
+  const isRejected = voter.approval_status === "REJECTED";
+  const isApproved =
+    voter.profile_completed && voter.approval_status === "APPROVED";
+  const isApprovedMissingStation = isApproved && !hasValidSavedStation;
+  const isProfileIncomplete =
+    !isRejected &&
+    (!voter.profile_completed || (!isApproved && !hasValidSavedStation));
+  const isPendingApproval =
+    voter.profile_completed &&
+    voter.approval_status === "PENDING" &&
+    hasValidSavedStation;
+
+  const canEditProfile = isProfileIncomplete || isRejected;
+
+  const availableStationsForForm = useMemo(() => {
+    const parsedRegion = parsePositiveInt(regionId);
+    if (parsedRegion === null) return [];
+    return pollingStations.filter((s) => s.region_id === parsedRegion);
+  }, [pollingStations, regionId]);
+
+  const availableStationsForVoterRegion = useMemo(() => {
+    if (voter.region_id === null) return [];
+    return pollingStations.filter((s) => s.region_id === voter.region_id);
+  }, [pollingStations, voter.region_id]);
 
   async function handleRefreshStatus() {
     setIsRefreshing(true);
@@ -133,7 +177,7 @@ export default function VoterDashboardClient({
       const [{ data: latestVoter, error }, votedRes] = await Promise.all([
         supabase
           .from("voter")
-          .select("*, region(*)")
+          .select("*, region(*), polling_station(*)")
           .eq("auth_user_id", user.id)
           .single(),
         supabase.rpc("get_my_voted_elections"),
@@ -161,6 +205,9 @@ export default function VoterDashboardClient({
         setProvince(latestVoter.province ?? "");
         setDistrict(latestVoter.district ?? "");
         setRegionId(latestVoter.region_id ? String(latestVoter.region_id) : "");
+        setStationId(
+          latestVoter.station_id ? String(latestVoter.station_id) : ""
+        );
       }
 
       router.refresh();
@@ -168,6 +215,58 @@ export default function VoterDashboardClient({
       setFormError("Unable to refresh status.");
     } finally {
       setIsRefreshing(false);
+    }
+  }
+
+  async function handleSaveApprovedStation(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setFormError(null);
+    setSuccessMessage(null);
+
+    const parsedStationId = parsePositiveInt(stationId);
+    if (
+      parsedStationId === null ||
+      !availableStationsForVoterRegion.some(
+        (s) => s.station_id === parsedStationId
+      )
+    ) {
+      setFormError("Please select a valid polling station in your region.");
+      return;
+    }
+
+    setIsSavingStation(true);
+    try {
+      const supabase = createClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user) {
+        router.push("/login");
+        return;
+      }
+
+      const { data: updatedVoter, error } = await supabase
+        .from("voter")
+        .update({ station_id: parsedStationId })
+        .eq("auth_user_id", user.id)
+        .select("*, region(*), polling_station(*)")
+        .single();
+
+      if (error) {
+        setFormError(
+          sanitizePublicError(error, "Unable to save polling station.")
+        );
+        return;
+      }
+
+      if (updatedVoter) setVoter(updatedVoter);
+      setSuccessMessage("Polling station saved. You can now access the ballot.");
+      router.refresh();
+    } catch {
+      setFormError("Unable to save polling station.");
+    } finally {
+      setIsSavingStation(false);
     }
   }
 
@@ -183,6 +282,7 @@ export default function VoterDashboardClient({
     const trimmedProvince = province.trim();
     const trimmedDistrict = district.trim();
     const parsedRegionId = parsePositiveInt(regionId);
+    const parsedStationId = parsePositiveInt(stationId);
 
     if (
       !trimmedName ||
@@ -191,9 +291,21 @@ export default function VoterDashboardClient({
       !trimmedPhone ||
       !trimmedProvince ||
       !trimmedDistrict ||
-      parsedRegionId === null
+      parsedRegionId === null ||
+      parsedStationId === null
     ) {
-      setFormError("All profile fields are required.");
+      setFormError(
+        "All profile fields, including region and polling station, are required."
+      );
+      return;
+    }
+
+    if (
+      !availableStationsForForm.some((s) => s.station_id === parsedStationId)
+    ) {
+      setFormError(
+        "Selected polling station does not belong to the chosen region."
+      );
       return;
     }
 
@@ -205,16 +317,15 @@ export default function VoterDashboardClient({
       setFormError("One or more fields exceed the maximum allowed length.");
       return;
     }
-if (!isValidPastDate(trimmedDob)) {
-  setFormError("Enter a valid date of birth.");
-  return;
-}
+    if (!isValidPastDate(trimmedDob)) {
+      setFormError("Enter a valid date of birth.");
+      return;
+    }
 
-if (trimmedDob > getLatestEligibleDob()) {
-  setFormError("You must be at least 18 years old to register as a voter.");
-  return;
-}
-    
+    if (trimmedDob > getLatestEligibleDob()) {
+      setFormError("You must be at least 18 years old to register as a voter.");
+      return;
+    }
 
     if (!isValidPhone(trimmedPhone)) {
       setFormError("Enter a valid phone number.");
@@ -244,11 +355,12 @@ if (trimmedDob > getLatestEligibleDob()) {
           province: trimmedProvince,
           district: trimmedDistrict,
           region_id: parsedRegionId,
+          station_id: parsedStationId,
           profile_completed: true,
           approval_status: "PENDING",
         })
         .eq("auth_user_id", user.id)
-        .select("*, region(*)")
+        .select("*, region(*), polling_station(*)")
         .single();
 
       if (error) {
@@ -355,9 +467,9 @@ if (trimmedDob > getLatestEligibleDob()) {
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="truncate font-medium text-[var(--foreground)]">
-  Approved &amp; Verified Voter
-</span>
-                  {activeElections.length > 0 && (
+                    Approved &amp; Verified Voter
+                  </span>
+                  {hasValidSavedStation && activeElections.length > 0 && (
                     <span className="rounded-full border border-[var(--success)]/40 bg-[var(--surface)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--success)] uppercase">
                       {activeElections.filter(
                         (e) => !votedElectionIds.includes(e.election_id)
@@ -371,25 +483,90 @@ if (trimmedDob > getLatestEligibleDob()) {
                     </span>
                   )}
                 </div>
-                {activeElections.length === 0 && (
-                  <p className="mt-0.5 text-xs text-[var(--muted)]">
-                    No active elections right now.
+                {isApprovedMissingStation ? (
+                  <p className="mt-0.5 text-xs text-[var(--warning)]">
+                    Select and save your local polling station below to unlock
+                    ballot access.
                   </p>
+                ) : (
+                  activeElections.length === 0 && (
+                    <p className="mt-0.5 text-xs text-[var(--muted)]">
+                      No active elections right now.
+                    </p>
+                  )
                 )}
               </div>
             </div>
 
-            <Link
-              href="/ballot"
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--primary-hover)]"
-            >
-              <Vote className="h-4 w-4" aria-hidden="true" />
-              <span>Go to Voting Ballot</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
+            {hasValidSavedStation && (
+              <Link
+                href="/ballot"
+                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--primary-hover)]"
+              >
+                <Vote className="h-4 w-4" aria-hidden="true" />
+                <span>Go to Voting Ballot</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            )}
           </div>
 
-          {activeElections.length > 0 && (
+          {isApprovedMissingStation && (
+            <form
+              onSubmit={handleSaveApprovedStation}
+              className="flex flex-col gap-3 rounded-lg border border-[var(--warning)]/40 bg-[var(--surface)] p-3.5 sm:flex-row sm:items-end"
+            >
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <label
+                  htmlFor="approved-voter-station"
+                  className="block text-xs font-medium text-[var(--muted)]"
+                >
+                  Polling Station (
+                  {assignedRegion?.region_name ?? "Your Constituency"})
+                </label>
+                <select
+                  id="approved-voter-station"
+                  required
+                  disabled={availableStationsForVoterRegion.length === 0}
+                  value={stationId}
+                  onChange={(e) => setStationId(e.target.value)}
+                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-none disabled:opacity-60"
+                >
+                  <option value="" disabled>
+                    {availableStationsForVoterRegion.length === 0
+                      ? "No polling stations configured in your region"
+                      : "Select your polling station"}
+                  </option>
+                  {availableStationsForVoterRegion.map((station) => (
+                    <option
+                      key={station.station_id}
+                      value={String(station.station_id)}
+                    >
+                      {formatStationLabel(station)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <button
+                type="submit"
+                disabled={
+                  isSavingStation ||
+                  availableStationsForVoterRegion.length === 0 ||
+                  !stationId
+                }
+                className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[var(--primary)] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[var(--primary-hover)] disabled:opacity-60"
+              >
+                {isSavingStation && (
+                  <Loader2
+                    className="h-3.5 w-3.5 animate-spin"
+                    aria-hidden="true"
+                  />
+                )}
+                <span>Save Polling Station</span>
+              </button>
+            </form>
+          )}
+
+          {hasValidSavedStation && activeElections.length > 0 && (
             <div className="divide-y divide-[var(--border)] overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)]/80">
               {activeElections.map((election) => {
                 const alreadyVoted = votedElectionIds.includes(
@@ -609,7 +786,10 @@ if (trimmedDob > getLatestEligibleDob()) {
                   required
                   disabled={regions.length === 0}
                   value={regionId}
-                  onChange={(e) => setRegionId(e.target.value)}
+                  onChange={(e) => {
+                    setRegionId(e.target.value);
+                    setStationId("");
+                  }}
                   className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-none disabled:opacity-60"
                 >
                   <option value="" disabled>
@@ -625,12 +805,49 @@ if (trimmedDob > getLatestEligibleDob()) {
                   ))}
                 </select>
               </div>
+
+              <div className="space-y-1.5 sm:col-span-2">
+                <label
+                  htmlFor="voter-station"
+                  className="block text-xs font-medium text-[var(--muted)]"
+                >
+                  Polling Station
+                </label>
+                <select
+                  id="voter-station"
+                  required
+                  disabled={!regionId || availableStationsForForm.length === 0}
+                  value={stationId}
+                  onChange={(e) => setStationId(e.target.value)}
+                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] focus:border-[var(--primary)] focus:outline-none disabled:opacity-60"
+                >
+                  <option value="" disabled>
+                    {!regionId
+                      ? "Select a region first"
+                      : availableStationsForForm.length === 0
+                        ? "No polling stations available in this region"
+                        : "Select your polling station"}
+                  </option>
+                  {availableStationsForForm.map((station) => (
+                    <option
+                      key={station.station_id}
+                      value={String(station.station_id)}
+                    >
+                      {formatStationLabel(station)}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             <div className="flex justify-end border-t border-[var(--border)] pt-4">
               <button
                 type="submit"
-                disabled={isSubmitting || regions.length === 0}
+                disabled={
+                  isSubmitting ||
+                  regions.length === 0 ||
+                  availableStationsForForm.length === 0
+                }
                 className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--primary-hover)] disabled:opacity-60"
               >
                 {isSubmitting && (
@@ -667,6 +884,14 @@ if (trimmedDob > getLatestEligibleDob()) {
                   : voter.region_id
                     ? `#${voter.region_id}`
                     : "—",
+              },
+              {
+                label: "Polling Station",
+                value: assignedStation
+                  ? formatStationLabel(assignedStation)
+                  : voter.station_id
+                    ? `#${voter.station_id}`
+                    : "Not assigned",
               },
             ].map((field) => (
               <div
