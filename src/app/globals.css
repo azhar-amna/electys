@@ -1,9 +1,7 @@
 
 @import "tailwindcss";
 
-/* =================================
-   ELECTYS - BLACK & GREEN THEME
-================================= */
+
 
 :root {
   color-scheme: dark;
@@ -74,9 +72,7 @@ html[data-theme="light"] {
   --font-mono: var(--font-geist-mono), monospace;
 }
 
-/* =================================
-   GLOBAL STYLES
-================================= */
+
 
 html {
   scroll-behavior: smooth;
@@ -89,18 +85,14 @@ body {
   font-family: var(--font-sans);
 }
 
-/* =================================
-   SELECTION
-================================= */
+
 
 ::selection {
   background: var(--primary);
   color: #04110B;
 }
 
-/* =================================
-   SCROLLBAR
-================================= */
+
 
 ::-webkit-scrollbar {
   width: 8px;
@@ -120,9 +112,7 @@ body {
   background: var(--primary);
 }
 
-/* =================================
-   CARDS & PANELS
-================================= */
+
 
 .ems-card,
 .ems-card-elevated {
@@ -139,9 +129,6 @@ body {
   border-color: var(--border-hover) !important;
 }
 
-/* =================================
-   NAVIGATION
-================================= */
 
 @layer base {
   header {
@@ -150,9 +137,7 @@ body {
     color: var(--foreground);
   }
 }
-/* =================================
-   BUTTONS
-================================= */
+
 
 button {
   transition: all 0.2s ease;
@@ -163,9 +148,7 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* =================================
-   FORMS
-================================= */
+
 
 input,
 select,
@@ -189,9 +172,7 @@ textarea:focus {
   box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.15);
 }
 
-/* =================================
-   LINKS
-================================= */
+
 
 @layer base {
   a {
@@ -203,9 +184,7 @@ textarea:focus {
   }
 }
 
-/* =================================
-   STATUS COLORS
-================================= */
+
 
 .status-success {
   color: var(--success);
@@ -227,9 +206,7 @@ textarea:focus {
   background: rgba(96, 165, 250, 0.12);
 }
 
-/* =================================
-   TABLES
-================================= */
+
 
 table {
   border-collapse: collapse;
@@ -250,9 +227,7 @@ tr:hover {
   background: rgba(16, 185, 129, 0.04);
 }
 
-/* =================================
-   FOOTER
-================================= */
+
 
 @layer base {
   footer {
@@ -262,10 +237,7 @@ tr:hover {
   }
 }
 
-/* =================================
-   FOCUS ACCESSIBILITY
-================================= */
-/* ===== THEME-AWARE GLOBAL STYLING ===== */
+
 :focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 3px;
