@@ -23,12 +23,14 @@ INSERT INTO public.region (region_name, location, type)
 SELECT v.region_name, v.location, v.type
 FROM (
   VALUES
-    ('NA-47 Islamabad-II',       'Islamabad Capital Territory',  'National Assembly'),
-    ('NA-128 Lahore-XII',        'Lahore, Punjab',               'National Assembly'),
-    ('NA-242 Karachi Keamari-I', 'Karachi, Sindh',               'National Assembly'),
-    ('NA-31 Peshawar-IV',        'Peshawar, Khyber Pakhtunkhwa', 'National Assembly'),
-    ('NA-263 Quetta-II',         'Quetta, Balochistan',          'National Assembly'),
-    ('PP-161 Lahore-XVII',       'Lahore, Punjab',               'Provincial Assembly')
+    ('NA-47 Islamabad-II',       'Islamabad Capital Territory',        'National Assembly'),
+    ('NA-128 Lahore-XII',        'Lahore, Punjab',                     'National Assembly'),
+    ('NA-242 Karachi Keamari-I', 'Karachi, Sindh',                     'National Assembly'),
+    ('NA-31 Peshawar-IV',        'Peshawar, Khyber Pakhtunkhwa',       'National Assembly'),
+    ('NA-263 Quetta-II',         'Quetta, Balochistan',                'National Assembly'),
+    ('PP-161 Lahore-XVII',       'Lahore, Punjab',                     'Provincial Assembly'),
+    ('GBLA-1 Gilgit-I',          'Gilgit, Gilgit-Baltistan',           'Provincial Assembly'),
+    ('LA-28 Muzaffarabad-II',    'Muzaffarabad, Azad Jammu & Kashmir', 'Provincial Assembly')
 ) AS v(region_name, location, type)
 WHERE NOT EXISTS (
   SELECT 1
@@ -64,7 +66,11 @@ FROM (
     ('Govt Tameer-e-Nau Public College, Jinnah Road', 'Jinnah Road, Quetta',             'NA-263 Quetta-II'),
     ('Satellite Town Girls High School',              'Block 4, Satellite Town, Quetta', 'NA-263 Quetta-II'),
     ('Govt Islamia High School, Model Town',          'C-Block, Model Town, Lahore',     'PP-161 Lahore-XVII'),
-    ('Township Sector B-1 Civic Center',              'Sector B-1, Township, Lahore',    'PP-161 Lahore-XVII')
+    ('Township Sector B-1 Civic Center',              'Sector B-1, Township, Lahore',    'PP-161 Lahore-XVII'),
+    ('Govt Boys High School No. 1, Gilgit',           'Jutial Road, Gilgit',             'GBLA-1 Gilgit-I'),
+    ('Karakoram Civic Hall, Konodass',                'Konodass, Gilgit',                'GBLA-1 Gilgit-I'),
+    ('Govt Pilot High School, Muzaffarabad',          'Chattar Domel, Muzaffarabad',     'LA-28 Muzaffarabad-II'),
+    ('Neelum View Community Center Booth',            'Plate Area, Muzaffarabad',        'LA-28 Muzaffarabad-II')
 ) AS v(name, location, region_name)
 JOIN public.region r ON r.region_name = v.region_name
 WHERE NOT EXISTS (
@@ -216,6 +222,16 @@ FROM (
     ('Hina Javed Bajwa',         'Female', 'Islam',        'National Progressive Front',   'Open Book',         'PP-161 Lahore-XVII',       'National General Election 2026'),
     ('Imran Qasim Butt',         'Male',   'Islam',        'Awami Reform Party',           'Torch of Progress', 'PP-161 Lahore-XVII',       'National General Election 2026'),
 
+    -- Region: GBLA-1 Gilgit-I (Gilgit-Baltistan)
+    ('Karimullah Baig',          'Male',   'Islam',        'Pakistan Civic Alliance',      'Scales of Justice', 'GBLA-1 Gilgit-I',          'National General Election 2026'),
+    ('Dr. Gulshan Ara Shigri',   'Female', 'Islam',        'Green Heritage Coalition',     'Cedar Tree',        'GBLA-1 Gilgit-I',          'National General Election 2026'),
+    ('Wazir Haider Ali',         'Male',   'Islam',        'National Progressive Front',   'Open Book',         'GBLA-1 Gilgit-I',          'National General Election 2026'),
+
+    -- Region: LA-28 Muzaffarabad-II (Azad Jammu & Kashmir)
+    ('Sardar Tariq Masood',      'Male',   'Islam',        'United Democratic Movement',   'Crescent & Star',   'LA-28 Muzaffarabad-II',    'National General Election 2026'),
+    ('Farzana Yaqoob Kazmi',     'Female', 'Islam',        'National Progressive Front',   'Open Book',         'LA-28 Muzaffarabad-II',    'National General Election 2026'),
+    ('Chaudhry Rashid Mir',      'Male',   'Islam',        'Awami Reform Party',           'Torch of Progress', 'LA-28 Muzaffarabad-II',    'National General Election 2026'),
+
     -- === Provincial Assembly By-Elections 2026 (CLOSED — 4 candidates) ===
     ('Chaudhry Usman Warraich',  'Male',   'Islam',        'Pakistan Civic Alliance',      'Scales of Justice', 'PP-161 Lahore-XVII',       'Provincial Assembly By-Elections 2026'),
     ('Hina Javed Bajwa',         'Female', 'Islam',        'National Progressive Front',   'Open Book',         'PP-161 Lahore-XVII',       'Provincial Assembly By-Elections 2026'),
@@ -234,7 +250,11 @@ FROM (
     ('Naseer Ahmed Jamali',      'Male',   'Islam',        'Constitutional Justice Party', 'Wheat Sheaf',       'NA-263 Quetta-II',         'Municipal Local Bodies Election 2027'),
     ('Sanaullah Zehri',          'Male',   'Islam',        NULL,                           'Lantern',           'NA-263 Quetta-II',         'Municipal Local Bodies Election 2027'),
     ('Rizwan Haider Sandhu',     'Male',   'Islam',        'Pakistan Civic Alliance',      'Scales of Justice', 'PP-161 Lahore-XVII',       'Municipal Local Bodies Election 2027'),
-    ('Fariha Saleem Mirza',      'Female', 'Islam',        'United Democratic Movement',   'Crescent & Star',   'PP-161 Lahore-XVII',       'Municipal Local Bodies Election 2027')
+    ('Fariha Saleem Mirza',      'Female', 'Islam',        'United Democratic Movement',   'Crescent & Star',   'PP-161 Lahore-XVII',       'Municipal Local Bodies Election 2027'),
+    ('Nisar Hussain Hunzai',     'Male',   'Islam',        'Green Heritage Coalition',     'Cedar Tree',        'GBLA-1 Gilgit-I',          'Municipal Local Bodies Election 2027'),
+    ('Samina Karim',             'Female', 'Islam',        'National Progressive Front',   'Open Book',         'GBLA-1 Gilgit-I',          'Municipal Local Bodies Election 2027'),
+    ('Khawaja Farooq Ahmed',     'Male',   'Islam',        'Pakistan Civic Alliance',      'Scales of Justice', 'LA-28 Muzaffarabad-II',    'Municipal Local Bodies Election 2027'),
+    ('Sadia Noreen Gillani',     'Female', 'Islam',        'Constitutional Justice Party', 'Wheat Sheaf',       'LA-28 Muzaffarabad-II',    'Municipal Local Bodies Election 2027')
 ) AS v(name, gender, religion, party_name, symbol_name, region_name, election_title)
 JOIN public.region r ON r.region_name = v.region_name
 JOIN public.election e ON e.title = v.election_title
@@ -339,6 +359,22 @@ FROM (
     ('National General Election 2026', 'Imran Qasim Butt',         'Govt Islamia High School, Model Town',         1690),
     ('National General Election 2026', 'Imran Qasim Butt',         'Township Sector B-1 Civic Center',             1510),
 
+    -- GBLA-1 Gilgit-I (Gilgit-Baltistan)
+    ('National General Election 2026', 'Karimullah Baig',          'Govt Boys High School No. 1, Gilgit',          1840),
+    ('National General Election 2026', 'Karimullah Baig',          'Karakoram Civic Hall, Konodass',               1625),
+    ('National General Election 2026', 'Dr. Gulshan Ara Shigri',   'Govt Boys High School No. 1, Gilgit',          1590),
+    ('National General Election 2026', 'Dr. Gulshan Ara Shigri',   'Karakoram Civic Hall, Konodass',               1480),
+    ('National General Election 2026', 'Wazir Haider Ali',         'Govt Boys High School No. 1, Gilgit',          1120),
+    ('National General Election 2026', 'Wazir Haider Ali',         'Karakoram Civic Hall, Konodass',               1035),
+
+    -- LA-28 Muzaffarabad-II (Azad Jammu & Kashmir)
+    ('National General Election 2026', 'Sardar Tariq Masood',      'Govt Pilot High School, Muzaffarabad',         2260),
+    ('National General Election 2026', 'Sardar Tariq Masood',      'Neelum View Community Center Booth',           2040),
+    ('National General Election 2026', 'Farzana Yaqoob Kazmi',     'Govt Pilot High School, Muzaffarabad',         1950),
+    ('National General Election 2026', 'Farzana Yaqoob Kazmi',     'Neelum View Community Center Booth',           1875),
+    ('National General Election 2026', 'Chaudhry Rashid Mir',      'Govt Pilot High School, Muzaffarabad',         1310),
+    ('National General Election 2026', 'Chaudhry Rashid Mir',      'Neelum View Community Center Booth',           1190),
+
     -- === Provincial Assembly By-Elections 2026 (CLOSED — finalized tallies) ===
     ('Provincial Assembly By-Elections 2026', 'Hina Javed Bajwa',        'Govt Islamia High School, Model Town',   3410),
     ('Provincial Assembly By-Elections 2026', 'Hina Javed Bajwa',        'Township Sector B-1 Civic Center',       2985),
@@ -391,6 +427,10 @@ FROM (
     ('Nusrat Jahan Kakar',     'Polling Officer',             'Satellite Town Girls High School'),
     ('Zahid Iqbal Ranjha',     'Security & Support',          'Govt Islamia High School, Model Town'),
     ('Sadia Parveen Gill',     'Polling Officer',             'Township Sector B-1 Civic Center'),
+    ('Ghulam Nabi Hunzai',     'Presiding Officer',           'Govt Boys High School No. 1, Gilgit'),
+    ('Rubina Batool Balti',    'Polling Officer',             'Karakoram Civic Hall, Konodass'),
+    ('Raja Sajjad Hussain',    'Presiding Officer',           'Govt Pilot High School, Muzaffarabad'),
+    ('Tahira Shaheen Kazmi',   'Assistant Presiding Officer', 'Neelum View Community Center Booth'),
 
     -- Unassigned reserve pool
     ('Asadullah Khan Niazi',   'Security & Support',          NULL),
@@ -620,6 +660,44 @@ WHERE r.region_name = 'Pakistan'
     WHERE v.cnic = '61101-6629183-4' OR v.email = 'zainab.abbasi@electys.pk'
   );
 
+INSERT INTO public.voter (
+  email, cnic, name, gender, dob, phone_no, province, district,
+  region_id, profile_completed, approval_status, rejection_reason,
+  approved_at, approved_by, has_voted
+)
+SELECT
+  'bilal.hunzai@electys.pk', '71501-4829103-5', 'Bilal Karim Hunzai', 'Male', '1994-09-14',
+  '+92 345 5512904', 'Gilgit-Baltistan', 'Gilgit',
+  r.region_id, true, 'APPROVED', NULL,
+  now() - interval '2 days',
+  (SELECT id FROM auth.users WHERE raw_app_meta_data->>'role' = 'admin' LIMIT 1),
+  false
+FROM public.region r
+WHERE r.region_name = 'GBLA-1 Gilgit-I'
+  AND NOT EXISTS (
+    SELECT 1 FROM public.voter v
+    WHERE v.cnic = '71501-4829103-5' OR v.email = 'bilal.hunzai@electys.pk'
+  );
+
+INSERT INTO public.voter (
+  email, cnic, name, gender, dob, phone_no, province, district,
+  region_id, profile_completed, approval_status, rejection_reason,
+  approved_at, approved_by, has_voted
+)
+SELECT
+  'amna.kazmi@electys.pk', '82203-6192847-2', 'Amna Tariq Kazmi', 'Female', '1996-11-08',
+  '+92 331 7741902', 'Azad Jammu & Kashmir', 'Muzaffarabad',
+  r.region_id, true, 'APPROVED', NULL,
+  now() - interval '2 days',
+  (SELECT id FROM auth.users WHERE raw_app_meta_data->>'role' = 'admin' LIMIT 1),
+  false
+FROM public.region r
+WHERE r.region_name = 'LA-28 Muzaffarabad-II'
+  AND NOT EXISTS (
+    SELECT 1 FROM public.voter v
+    WHERE v.cnic = '82203-6192847-2' OR v.email = 'amna.kazmi@electys.pk'
+  );
+
 -- Pending voters awaiting admin review (4 completed + 1 incomplete profile)
 INSERT INTO public.voter (
   email, cnic, name, gender, dob, phone_no, province, district,
@@ -790,6 +868,13 @@ BEGIN
           OR location ILIKE ''%balochistan%''
           OR location ILIKE ''%quetta%''
           THEN ''Balochistan''
+        WHEN region_name IN (''GBLA-1 Gilgit-I'')
+          OR location ILIKE ''%gilgit%''
+          THEN ''Gilgit-Baltistan''
+        WHEN region_name IN (''LA-28 Muzaffarabad-II'')
+          OR location ILIKE ''%kashmir%''
+          OR location ILIKE ''%muzaffarabad%''
+          THEN ''Azad Jammu & Kashmir''
         ELSE province
       END
       WHERE province IS NULL
@@ -826,6 +911,7 @@ COMMIT;
 -- Coverage Check: verify every region has >= 2 stations & >= 3 active candidates
 -- -----------------------------------------------------------------------------
 SELECT
+  r.province,
   r.region_name,
   COUNT(DISTINCT ps.station_id) AS stations,
   COUNT(DISTINCT c.candidate_id) AS active_election_candidates
@@ -839,5 +925,5 @@ LEFT JOIN public.candidate c
    WHERE title = 'National General Election 2026'
    LIMIT 1
  )
-GROUP BY r.region_id, r.region_name
-ORDER BY r.region_id;
+GROUP BY r.region_id, r.province, r.region_name
+ORDER BY r.province NULLS LAST, r.region_id;
